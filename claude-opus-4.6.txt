@@ -1,0 +1,1255 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `bebe9a43-0d71-45e2-bf6d-fef2760d5b7f`  
+> - **Started:** 4/27/2026, 11:16:05 AM  
+> - **Duration:** 1m 18s  
+> - **Exported:** 4/27/2026, 11:17:24 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_5f46ce3b.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_5f46ce3b.txt.**
+
+/tmp/prompt_5f46ce3b.txt
+
+<details>
+<summary>66 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: cookiecutter/cookiecutter
+7. - Local repo: /tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_claude-opus-4.6_k2gijt9_/repo  (read & edit files here)
+8. - Docker container: bugbash-501dd157  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Template re-download prompt crashes instead of exiting gracefully after upgrade
+12. 
+13. **Description**
+14. 
+15. After upgrading cookiecutter to the latest version, I'm seeing a totally different behavior when I decline to re-download or reuse a previously cloned template. It used to just exit cleanly — now it throws some kind of unhandled exception and dumps a traceback to the terminal.
+16. 
+17. I have a CI pipeline that wraps cookiecutter and catches the normal exit to handle "user said no" scenarios. After the upgrade, the whole pipeline blows up because the process is raising something unexpected instead of just stopping like it used to. My wrapper script specifically handles the clean exit case, and now it's getting some kind of "operation cancelled" error that it doesn't know about.
+18. 
+19. **Steps to Reproduce**
+20. 
+21. 1. Run cookiecutter with a template you've already downloaded before
+22. 2. When prompted "Is it okay to delete and re-download it?", say No
+23. 3. When prompted "Do you want to re-use the existing version?", say No
+24. 4. Previously this would just exit quietly. Now it throws an ugly traceback.
+25. 
+26. **Environment**
+27. 
+28. - Python 3.10.12
+29. - Ubuntu 22.04
+30. - cookiecutter latest from main
+31. - I also tried with Python 3.11, same issue
+32. - pip install was clean, no dependency conflicts that I can see
+33. 
+34. **Impact**
+35. 
+36. This is breaking our automated project scaffolding pipeline. We have a wrapper that handles the "user declined" case, and it was working perfectly before. I suspect maybe something changed with how Python handles exit signals, or maybe there's a new dependency version that changed exception hierarchies? I noticed there were some recent refactoring commits so maybe a transitive dependency got bumped?
+37. 
+38. Would really appreciate a fix or at least a workaround. For now I've pinned to the previous version but that's blocking us from getting other fixes we need.
+39. 
+40. ## Setup (if needed)
+41. ```bash
+42. docker exec bugbash-501dd157 bash -c "cd /repo && pip install -e ."
+43. ```
+44. 
+45. ## Testing
+46. Files are bind-mounted — edits in /tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_claude-opus-4.6_k2gijt9_/repo are immediately visible
+47. in the container. No sync step is needed.
+48. ```bash
+49. docker exec bugbash-501dd157 bash -c "cd /repo && python3 -m pytest tests/test_prompt.py::test_prompt_should_ask_and_exit_on_user_no_answer tests/test_prompt.py::test_prompt_should_ask_and_keep_repo_on_no_reuse -xvs"
+50. ```
+51. 
+52. ## Workflow
+53. 1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_claude-opus-4.6_k2gijt9_/repo.
+54.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+55. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+56. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_claude-opus-4.6_k2gijt9_/repo.
+57. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+58.    docker exec bugbash-501dd157 bash -c "cd /repo && python3 -m pytest tests/test_prompt.py::test_prompt_should_ask_and_exit_on_user_no_answer tests/test_prompt.py::test_prompt_should_ask_and_keep_repo_on_no_reuse -xvs"
+59. 5. **Iterate** until all tests pass.
+60. 6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_claude-opus-4.6_k2gijt9_/repo && git diff` to output the final patch.
+61. 
+62. IMPORTANT:
+63. - Only modify files necessary to fix the bug.
+64. - Do NOT refactor or change unrelated code.
+65. - Ensure ALL existing tests still pass.
+66.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 11s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_claude-opus-4.6_k2gijt9_/repo/cookiecutter.**
+
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_claude-opus-4.6_k2gijt9_/repo/cookiecutter
+
+<details>
+<summary>18 lines</summary>
+
+```
+__init__.py
+__main__.py
+cli.py
+config.py
+environment.py
+exceptions.py
+extensions.py
+find.py
+generate.py
+hooks.py
+log.py
+main.py
+prompt.py
+replay.py
+repository.py
+utils.py
+vcs.py
+zipfile.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 16s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_claude-opus-4.6_k2gijt9_/repo/cookiecutter/exceptions.py.**
+
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_claude-opus-4.6_k2gijt9_/repo/cookiecutter/exceptions.py
+
+<details>
+<summary>190 lines</summary>
+
+```
+1. """All exceptions used in the Cookiecutter code base are defined here."""
+2. 
+3. from __future__ import annotations
+4. 
+5. from typing import TYPE_CHECKING, Any
+6. 
+7. if TYPE_CHECKING:
+8.     from jinja2 import TemplateError
+9. 
+10. 
+11. class CookiecutterException(Exception):
+12.     """
+13.     Base exception class.
+14. 
+15.     All Cookiecutter-specific exceptions should subclass this class.
+16.     """
+17. 
+18. 
+19. class NonTemplatedInputDirException(CookiecutterException):
+20.     """
+21.     Exception for when a project's input dir is not templated.
+22. 
+23.     The name of the input directory should always contain a string that is
+24.     rendered to something else, so that input_dir != output_dir.
+25.     """
+26. 
+27. 
+28. class UnknownTemplateDirException(CookiecutterException):
+29.     """
+30.     Exception for ambiguous project template directory.
+31. 
+32.     Raised when Cookiecutter cannot determine which directory is the project
+33.     template, e.g. more than one dir appears to be a template dir.
+34.     """
+35. 
+36.     # unused locally
+37. 
+38. 
+39. class MissingProjectDir(CookiecutterException):
+40.     """
+41.     Exception for missing generated project directory.
+42. 
+43.     Raised during cleanup when remove_repo() can't find a generated project
+44.     directory inside of a repo.
+45.     """
+46. 
+47.     # unused locally
+48. 
+49. 
+50. class ConfigDoesNotExistException(CookiecutterException):
+51.     """
+52.     Exception for missing config file.
+53. 
+54.     Raised when get_config() is passed a path to a config file, but no file
+55.     is found at that path.
+56.     """
+57. 
+58. 
+59. class InvalidConfiguration(CookiecutterException):
+60.     """
+61.     Exception for invalid configuration file.
+62. 
+63.     Raised if the global configuration file is not valid YAML or is
+64.     badly constructed.
+65.     """
+66. 
+67. 
+68. class UnknownRepoType(CookiecutterException):
+69.     """
+70.     Exception for unknown repo types.
+71. 
+72.     Raised if a repo's type cannot be determined.
+73.     """
+74. 
+75. 
+76. class VCSNotInstalled(CookiecutterException):
+77.     """
+78.     Exception when version control is unavailable.
+79. 
+80.     Raised if the version control system (git or hg) is not installed.
+81.     """
+82. 
+83. 
+84. class ContextDecodingException(CookiecutterException):
+85.     """
+86.     Exception for failed JSON decoding.
+87. 
+88.     Raised when a project's JSON context file can not be decoded.
+89.     """
+90. 
+91. 
+92. class OutputDirExistsException(CookiecutterException):
+93.     """
+94.     Exception for existing output directory.
+95. 
+96.     Raised when the output directory of the project exists already.
+97.     """
+98. 
+99. 
+100. class EmptyDirNameException(CookiecutterException):
+101.     """
+102.     Exception for a empty directory name.
+103. 
+104.     Raised when the directory name provided is empty.
+105.     """
+106. 
+107. 
+108. class InvalidModeException(CookiecutterException):
+109.     """
+110.     Exception for incompatible modes.
+111. 
+112.     Raised when cookiecutter is called with both `no_input==True` and
+113.     `replay==True` at the same time.
+114.     """
+115. 
+116. 
+117. class FailedHookException(CookiecutterException):
+118.     """
+119.     Exception for hook failures.
+120. 
+121.     Raised when a hook script fails.
+122.     """
+123. 
+124. 
+125. class UndefinedVariableInTemplate(CookiecutterException):
+126.     """
+127.     Exception for out-of-scope variables.
+128. 
+129.     Raised when a template uses a variable which is not defined in the
+130.     context.
+131.     """
+132. 
+133.     def __init__(
+134.         self, message: str, error: TemplateError, context: dict[str, Any]
+135.     ) -> None:
+136.         """Exception for out-of-scope variables."""
+137.         self.message = message
+138.         self.error = error
+139.         self.context = context
+140. 
+141.     def __str__(self) -> str:
+142.         """Text representation of UndefinedVariableInTemplate."""
+143.         return (
+144.             f"{self.message}. "
+145.             f"Error message: {self.error.message}. "
+146.             f"Context: {self.context}"
+147.         )
+148. 
+149. 
+150. class UnknownExtension(CookiecutterException):
+151.     """
+152.     Exception for un-importable extension.
+153. 
+154.     Raised when an environment is unable to import a required extension.
+155.     """
+156. 
+157. 
+158. class RepositoryNotFound(CookiecutterException):
+159.     """
+160.     Exception for missing repo.
+161. 
+162.     Raised when the specified cookiecutter repository doesn't exist.
+163.     """
+164. 
+165. 
+166. class RepositoryCloneFailed(CookiecutterException):
+167.     """
+168.     Exception for un-cloneable repo.
+169. 
+170.     Raised when a cookiecutter template can't be cloned.
+171.     """
+172. 
+173. 
+174. class OperationCancelled(CookiecutterException):
+175.     """
+176.     Exception for user-cancelled operations.
+177. 
+178.     Raised when the user declines to proceed with an operation,
+179.     such as deleting and re-downloading a previously cloned repository.
+180.     """
+181. 
+182. 
+183. class InvalidZipRepository(CookiecutterException):
+184.     """
+185.     Exception for bad zip repo.
+186. 
+187.     Raised when the specified cookiecutter repository isn't a valid
+188.     Zip archive.
+189.     """
+190.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 16s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_claude-opus-4.6_k2gijt9_/repo/cookiecutter/repository.py.**
+
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_claude-opus-4.6_k2gijt9_/repo/cookiecutter/repository.py
+
+<details>
+<summary>140 lines</summary>
+
+```
+1. """Cookiecutter repository functions."""
+2. 
+3. from __future__ import annotations
+4. 
+5. import os
+6. import re
+7. from typing import TYPE_CHECKING
+8. 
+9. from cookiecutter.exceptions import RepositoryNotFound
+10. from cookiecutter.vcs import clone
+11. from cookiecutter.zipfile import unzip
+12. 
+13. if TYPE_CHECKING:
+14.     from pathlib import Path
+15. 
+16. REPO_REGEX = re.compile(
+17.     r"""
+18. # something like git:// ssh:// file:// etc.
+19. ((((git|hg)\+)?(git|ssh|file|https?):(//)?)
+20.  |                                      # or
+21.  (\w+@[\w\.]+)                          # something like user@...
+22. )
+23. """,
+24.     re.VERBOSE,
+25. )
+26. 
+27. 
+28. def is_repo_url(value: str) -> bool:
+29.     """Return True if value is a repository URL."""
+30.     return bool(REPO_REGEX.match(value))
+31. 
+32. 
+33. def is_zip_file(value: str) -> bool:
+34.     """Return True if value is a zip file."""
+35.     return value.lower().endswith('.zip')
+36. 
+37. 
+38. def expand_abbreviations(template: str, abbreviations: dict[str, str]) -> str:
+39.     """Expand abbreviations in a template name.
+40. 
+41.     :param template: The project template name.
+42.     :param abbreviations: Abbreviation definitions.
+43.     """
+44.     if template in abbreviations:
+45.         return abbreviations[template]
+46. 
+47.     # Split on colon. If there is no colon, rest will be empty
+48.     # and prefix will be the whole template
+49.     prefix, _sep, rest = template.partition(':')
+50.     if prefix in abbreviations:
+51.         return abbreviations[prefix].format(rest)
+52. 
+53.     return template
+54. 
+55. 
+56. def repository_has_cookiecutter_json(repo_directory: str) -> bool:
+57.     """Determine if `repo_directory` contains a `cookiecutter.json` file.
+58. 
+59.     :param repo_directory: The candidate repository directory.
+60.     :return: True if the `repo_directory` is valid, else False.
+61.     """
+62.     repo_directory_exists = os.path.isdir(repo_directory)
+63. 
+64.     repo_config_exists = os.path.isfile(
+65.         os.path.join(repo_directory, 'cookiecutter.json')
+66.     )
+67.     return repo_directory_exists and repo_config_exists
+68. 
+69. 
+70. def determine_repo_dir(
+71.     template: str,
+72.     abbreviations: dict[str, str],
+73.     clone_to_dir: Path | str,
+74.     checkout: str | None,
+75.     no_input: bool,
+76.     password: str | None = None,
+77.     directory: str | None = None,
+78. ) -> tuple[str, bool]:
+79.     """
+80.     Locate the repository directory from a template reference.
+81. 
+82.     Applies repository abbreviations to the template reference.
+83.     If the template refers to a repository URL, clone it.
+84.     If the template is a path to a local repository, use it.
+85. 
+86.     :param template: A directory containing a project template directory,
+87.         or a URL to a git repository.
+88.     :param abbreviations: A dictionary of repository abbreviation
+89.         definitions.
+90.     :param clone_to_dir: The directory to clone the repository into.
+91.     :param checkout: The branch, tag or commit ID to checkout after clone.
+92.     :param no_input: Do not prompt for user input and eventually force a refresh of
+93.         cached resources.
+94.     :param password: The password to use when extracting the repository.
+95.     :param directory: Directory within repo where cookiecutter.json lives.
+96.     :return: A tuple containing the cookiecutter template directory, and
+97.         a boolean describing whether that directory should be cleaned up
+98.         after the template has been instantiated.
+99.     :raises: `RepositoryNotFound` if a repository directory could not be found.
+100.     """
+101.     template = expand_abbreviations(template, abbreviations)
+102. 
+103.     if is_zip_file(template):
+104.         unzipped_dir = unzip(
+105.             zip_uri=template,
+106.             is_url=is_repo_url(template),
+107.             clone_to_dir=clone_to_dir,
+108.             no_input=no_input,
+109.             password=password,
+110.         )
+111.         repository_candidates = [unzipped_dir]
+112.         cleanup = True
+113.     elif is_repo_url(template):
+114.         cloned_repo = clone(
+115.             repo_url=template,
+116.             checkout=checkout,
+117.             clone_to_dir=clone_to_dir,
+118.             no_input=no_input,
+119.         )
+120.         repository_candidates = [cloned_repo]
+121.         cleanup = False
+122.     else:
+123.         repository_candidates = [template, os.path.join(clone_to_dir, template)]
+124.         cleanup = False
+125. 
+126.     if directory:
+127.         repository_candidates = [
+128.             os.path.join(s, directory) for s in repository_candidates
+129.         ]
+130. 
+131.     for repo_candidate in repository_candidates:
+132.         if repository_has_cookiecutter_json(repo_candidate):
+133.             return repo_candidate, cleanup
+134. 
+135.     msg = (
+136.         'A valid repository for "{}" could not be found in the following '
+137.         'locations:\n{}'.format(template, '\n'.join(repository_candidates))
+138.     )
+139.     raise RepositoryNotFound(msg)
+140.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 16s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_claude-opus-4.6_k2gijt9_/repo/cookiecutter/prompt.py.**
+
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_claude-opus-4.6_k2gijt9_/repo/cookiecutter/prompt.py
+
+<details>
+<summary>442 lines</summary>
+
+```
+1. """Functions for prompting the user for project info."""
+2. 
+3. from __future__ import annotations
+4. 
+5. import json
+6. import os
+7. import re
+8. from collections import OrderedDict
+9. from collections.abc import Iterator
+10. from itertools import starmap
+11. from pathlib import Path
+12. from typing import TYPE_CHECKING, Any, TypeAlias
+13. 
+14. from jinja2.exceptions import UndefinedError
+15. from rich.prompt import Confirm, InvalidResponse, Prompt, PromptBase
+16. 
+17. from cookiecutter.exceptions import OperationCancelled, UndefinedVariableInTemplate
+18. from cookiecutter.utils import create_env_with_context, rmtree
+19. 
+20. if TYPE_CHECKING:
+21.     from jinja2 import Environment
+22. 
+23. 
+24. def read_user_variable(var_name: str, default_value, prompts=None, prefix: str = ""):
+25.     """Prompt user for variable and return the entered value or given default.
+26. 
+27.     :param str var_name: Variable of the context to query the user
+28.     :param default_value: Value that will be returned if no input happens
+29.     """
+30.     question = (
+31.         prompts[var_name]
+32.         if prompts and var_name in prompts and prompts[var_name]
+33.         else var_name
+34.     )
+35. 
+36.     while True:
+37.         variable = Prompt.ask(f"{prefix}{question}", default=default_value)
+38.         if variable is not None:
+39.             break
+40. 
+41.     return variable
+42. 
+43. 
+44. class YesNoPrompt(Confirm):
+45.     """A prompt that returns a boolean for yes/no questions."""
+46. 
+47.     yes_choices = ["1", "true", "t", "yes", "y", "on"]
+48.     no_choices = ["0", "false", "f", "no", "n", "off"]
+49. 
+50.     def process_response(self, value: str) -> bool:
+51.         """Convert choices to a bool."""
+52.         value = value.strip().lower()
+53.         if value in self.yes_choices:
+54.             return True
+55.         if value in self.no_choices:
+56.             return False
+57.         raise InvalidResponse(self.validate_error_message)
+58. 
+59. 
+60. def read_user_yes_no(var_name, default_value, prompts=None, prefix: str = ""):
+61.     """Prompt the user to reply with 'yes' or 'no' (or equivalent values).
+62. 
+63.     - These input values will be converted to ``True``:
+64.       "1", "true", "t", "yes", "y", "on"
+65.     - These input values will be converted to ``False``:
+66.       "0", "false", "f", "no", "n", "off"
+67. 
+68.     Actual parsing done by :func:`prompt`; Check this function codebase change in
+69.     case of unexpected behaviour.
+70. 
+71.     :param str question: Question to the user
+72.     :param default_value: Value that will be returned if no input happens
+73.     """
+74.     question = (
+75.         prompts[var_name]
+76.         if prompts and var_name in prompts and prompts[var_name]
+77.         else var_name
+78.     )
+79.     return YesNoPrompt.ask(f"{prefix}{question}", default=default_value)
+80. 
+81. 
+82. def read_repo_password(question: str) -> str:
+83.     """Prompt the user to enter a password.
+84. 
+85.     :param question: Question to the user
+86.     """
+87.     return Prompt.ask(question, password=True)
+88. 
+89. 
+90. def read_user_choice(var_name: str, options: list, prompts=None, prefix: str = ""):
+91.     """Prompt the user to choose from several options for the given variable.
+92. 
+93.     The first item will be returned if no input happens.
+94. 
+95.     :param var_name: Variable as specified in the context
+96.     :param list options: Sequence of options that are available to select from
+97.     :return: Exactly one item of ``options`` that has been chosen by the user
+98.     """
+99.     if not options:
+100.         raise ValueError
+101. 
+102.     choice_map = OrderedDict((f'{i}', value) for i, value in enumerate(options, 1))
+103.     choices = choice_map.keys()
+104. 
+105.     question = f"Select {var_name}"
+106. 
+107.     choice_lines: Iterator[str] = starmap(
+108.         "    [bold magenta]{}[/] - [bold]{}[/]".format, choice_map.items()
+109.     )
+110. 
+111.     # Handle if human-readable prompt is provided
+112.     if prompts and var_name in prompts:
+113.         if isinstance(prompts[var_name], str):
+114.             question = prompts[var_name]
+115.         else:
+116.             if "__prompt__" in prompts[var_name]:
+117.                 question = prompts[var_name]["__prompt__"]
+118.             choice_lines = (
+119.                 f"    [bold magenta]{i}[/] - [bold]{prompts[var_name][p]}[/]"
+120.                 if p in prompts[var_name]
+121.                 else f"    [bold magenta]{i}[/] - [bold]{p}[/]"
+122.                 for i, p in choice_map.items()
+123.             )
+124. 
+125.     prompt = '\n'.join(
+126.         (
+127.             f"{prefix}{question}",
+128.             "\n".join(choice_lines),
+129.             "    Choose from",
+130.         )
+131.     )
+132. 
+133.     user_choice = Prompt.ask(prompt, choices=list(choices), default=next(iter(choices)))
+134.     return choice_map[user_choice]
+135. 
+136. 
+137. DEFAULT_DISPLAY = 'default'
+138. 
+139. 
+140. def process_json(user_value: str):
+141.     """Load user-supplied value as a JSON dict.
+142. 
+143.     :param user_value: User-supplied value to load as a JSON dict
+144.     """
+145.     try:
+146.         user_dict = json.loads(user_value, object_pairs_hook=OrderedDict)
+147.     except Exception as error:
+148.         # Leave it up to click to ask the user again
+149.         msg = 'Unable to decode to JSON.'
+150.         raise InvalidResponse(msg) from error
+151. 
+152.     if not isinstance(user_dict, dict):
+153.         # Leave it up to click to ask the user again
+154.         msg = 'Requires JSON dict.'
+155.         raise InvalidResponse(msg)
+156. 
+157.     return user_dict
+158. 
+159. 
+160. class JsonPrompt(PromptBase[dict]):
+161.     """A prompt that returns a dict from JSON string."""
+162. 
+163.     default = None
+164.     response_type = dict
+165.     validate_error_message = "[prompt.invalid]  Please enter a valid JSON string"
+166. 
+167.     @staticmethod
+168.     def process_response(value: str) -> dict[str, Any]:
+169.         """Convert choices to a dict."""
+170.         return process_json(value)
+171. 
+172. 
+173. def read_user_dict(var_name: str, default_value, prompts=None, prefix: str = ""):
+174.     """Prompt the user to provide a dictionary of data.
+175. 
+176.     :param var_name: Variable as specified in the context
+177.     :param default_value: Value that will be returned if no input is provided
+178.     :return: A Python dictionary to use in the context.
+179.     """
+180.     if not isinstance(default_value, dict):
+181.         raise TypeError
+182. 
+183.     question = (
+184.         prompts[var_name]
+185.         if prompts and var_name in prompts and prompts[var_name]
+186.         else var_name
+187.     )
+188.     return JsonPrompt.ask(
+189.         f"{prefix}{question} [cyan bold]({DEFAULT_DISPLAY})[/]",
+190.         default=default_value,
+191.         show_default=False,
+192.     )
+193. 
+194. 
+195. _Raw: TypeAlias = bool | dict["_Raw", "_Raw"] | list["_Raw"] | str | None
+196. 
+197. 
+198. def render_variable(
+199.     env: Environment,
+200.     raw: _Raw,
+201.     cookiecutter_dict: dict[str, Any],
+202. ) -> str:
+203.     """Render the next variable to be displayed in the user prompt.
+204. 
+205.     Inside the prompting taken from the cookiecutter.json file, this renders
+206.     the next variable. For example, if a project_name is "Peanut Butter
+207.     Cookie", the repo_name could be be rendered with:
+208. 
+209.         `{{ cookiecutter.project_name.replace(" ", "_") }}`.
+210. 
+211.     This is then presented to the user as the default.
+212. 
+213.     :param Environment env: A Jinja2 Environment object.
+214.     :param raw: The next value to be prompted for by the user.
+215.     :param dict cookiecutter_dict: The current context as it's gradually
+216.         being populated with variables.
+217.     :return: The rendered value for the default variable.
+218.     """
+219.     if raw is None or isinstance(raw, bool):
+220.         return raw
+221.     if isinstance(raw, dict):
+222.         return {
+223.             render_variable(env, k, cookiecutter_dict): render_variable(
+224.                 env, v, cookiecutter_dict
+225.             )
+226.             for k, v in raw.items()
+227.         }
+228.     if isinstance(raw, list):
+229.         return [render_variable(env, v, cookiecutter_dict) for v in raw]
+230.     if not isinstance(raw, str):
+231.         raw = str(raw)
+232. 
+233.     template = env.from_string(raw)
+234. 
+235.     return template.render(cookiecutter=cookiecutter_dict)
+236. 
+237. 
+238. def _prompts_from_options(options: dict) -> dict:
+239.     """Process template options and return friendly prompt information."""
+240.     prompts = {"__prompt__": "Select a template"}
+241.     for option_key, option_value in options.items():
+242.         title = str(option_value.get("title", option_key))
+243.         description = option_value.get("description", option_key)
+244.         label = title if title == description else f"{title} ({description})"
+245.         prompts[option_key] = label
+246.     return prompts
+247. 
+248. 
+249. def prompt_choice_for_template(
+250.     key: str, options: dict, no_input: bool
+251. ) -> OrderedDict[str, Any]:
+252.     """Prompt user with a set of options to choose from.
+253. 
+254.     :param no_input: Do not prompt for user input and return the first available option.
+255.     """
+256.     opts = list(options.keys())
+257.     prompts = {"templates": _prompts_from_options(options)}
+258.     return opts[0] if no_input else read_user_choice(key, opts, prompts, "")
+259. 
+260. 
+261. def prompt_choice_for_config(
+262.     cookiecutter_dict: dict[str, Any],
+263.     env: Environment,
+264.     key: str,
+265.     options,
+266.     no_input: bool,
+267.     prompts=None,
+268.     prefix: str = "",
+269. ) -> OrderedDict[str, Any] | str:
+270.     """Prompt user with a set of options to choose from.
+271. 
+272.     :param no_input: Do not prompt for user input and return the first available option.
+273.     """
+274.     rendered_options = [render_variable(env, raw, cookiecutter_dict) for raw in options]
+275.     if no_input:
+276.         if not rendered_options:
+277.             msg = "The list of choices is empty"
+278.             raise ValueError(msg)
+279.         return rendered_options[0]
+280.     return read_user_choice(key, rendered_options, prompts, prefix)
+281. 
+282. 
+283. def prompt_for_config(
+284.     context: dict[str, Any], no_input: bool = False
+285. ) -> OrderedDict[str, Any]:
+286.     """Prompt user to enter a new config.
+287. 
+288.     :param dict context: Source for field names and sample values.
+289.     :param no_input: Do not prompt for user input and use only values from context.
+290.     """
+291.     cookiecutter_dict = OrderedDict([])
+292.     env = create_env_with_context(context)
+293. 
+294.     # Pop __prompts__ for use during prompting, then restore after
+295.     prompts = context['cookiecutter'].pop('__prompts__', {})
+296. 
+297.     # First pass: Handle simple and raw variables, plus choices.
+298.     # These must be done first because the dictionaries keys and
+299.     # values might refer to them.
+300.     count = 0
+301.     all_prompts = context['cookiecutter'].items()
+302.     visible_prompts = [k for k, _ in all_prompts if not k.startswith("_")]
+303.     size = len(visible_prompts)
+304.     for key, raw in all_prompts:
+305.         if key.startswith('_') and not key.startswith('__'):
+306.             cookiecutter_dict[key] = raw
+307.             continue
+308.         if key.startswith('__'):
+309.             cookiecutter_dict[key] = render_variable(env, raw, cookiecutter_dict)
+310.             continue
+311. 
+312.         if not isinstance(raw, dict):
+313.             count += 1
+314.             prefix = f"  [dim][{count}/{size}][/] "
+315. 
+316.         try:
+317.             if isinstance(raw, list):
+318.                 # We are dealing with a choice variable
+319.                 val = prompt_choice_for_config(
+320.                     cookiecutter_dict, env, key, raw, no_input, prompts, prefix
+321.                 )
+322.                 cookiecutter_dict[key] = val
+323.             elif isinstance(raw, bool):
+324.                 # We are dealing with a boolean variable
+325.                 if no_input:
+326.                     cookiecutter_dict[key] = render_variable(
+327.                         env, raw, cookiecutter_dict
+328.                     )
+329.                 else:
+330.                     cookiecutter_dict[key] = read_user_yes_no(key, raw, prompts, prefix)
+331.             elif not isinstance(raw, dict):
+332.                 # We are dealing with a regular variable
+333.                 val = render_variable(env, raw, cookiecutter_dict)
+334. 
+335.                 if not no_input:
+336.                     val = read_user_variable(key, val, prompts, prefix)
+337. 
+338.                 cookiecutter_dict[key] = val
+339.         except UndefinedError as err:
+340.             msg = f"Unable to render variable '{key}'"
+341.             raise UndefinedVariableInTemplate(msg, err, context) from err
+342. 
+343.     # Second pass; handle the dictionaries.
+344.     for key, raw in context['cookiecutter'].items():
+345.         # Skip private type dicts not to be rendered.
+346.         if key.startswith('_') and not key.startswith('__'):
+347.             continue
+348. 
+349.         try:
+350.             if isinstance(raw, dict):
+351.                 # We are dealing with a dict variable
+352.                 count += 1
+353.                 prefix = f"  [dim][{count}/{size}][/] "
+354.                 val = render_variable(env, raw, cookiecutter_dict)
+355. 
+356.                 if not no_input and not key.startswith('__'):
+357.                     val = read_user_dict(key, val, prompts, prefix)
+358. 
+359.                 cookiecutter_dict[key] = val
+360.         except UndefinedError as err:
+361.             msg = f"Unable to render variable '{key}'"
+362.             raise UndefinedVariableInTemplate(msg, err, context) from err
+363. 
+364.     return cookiecutter_dict
+365. 
+366. 
+367. def choose_nested_template(
+368.     context: dict[str, Any], repo_dir: Path | str, no_input: bool = False
+369. ) -> str:
+370.     """Prompt user to select the nested template to use.
+371. 
+372.     :param context: Source for field names and sample values.
+373.     :param repo_dir: Repository directory.
+374.     :param no_input: Do not prompt for user input and use only values from context.
+375.     :returns: Path to the selected template.
+376.     """
+377.     cookiecutter_dict: OrderedDict[str, Any] = OrderedDict([])
+378.     env = create_env_with_context(context)
+379.     prefix = ""
+380.     prompts = context['cookiecutter'].get('__prompts__', {})
+381.     key = "templates"
+382.     config = context['cookiecutter'].get(key, {})
+383.     if config:
+384.         # Pass
+385.         val = prompt_choice_for_template(key, config, no_input)
+386.         template = config[val]["path"]
+387.     else:
+388.         # Old style
+389.         key = "template"
+390.         config = context['cookiecutter'].get(key, [])
+391.         val = prompt_choice_for_config(
+392.             cookiecutter_dict, env, key, config, no_input, prompts, prefix
+393.         )
+394.         template = re.search(r'\((.+)\)', val).group(1)
+395. 
+396.     template = Path(template) if template else None
+397.     if not (template and not template.is_absolute()):
+398.         msg = "Illegal template path"
+399.         raise ValueError(msg)
+400. 
+401.     repo_dir = Path(repo_dir).resolve()
+402.     template_path = (repo_dir / template).resolve()
+403.     # Return path as string
+404.     return f"{template_path}"
+405. 
+406. 
+407. def prompt_and_delete(path: Path | str, no_input: bool = False) -> bool:
+408.     """
+409.     Ask user if it's okay to delete the previously-downloaded file/directory.
+410. 
+411.     If yes, delete it. If no, checks to see if the old version should be
+412.     reused. If yes, it's reused; otherwise, Cookiecutter exits.
+413. 
+414.     :param path: Previously downloaded zipfile.
+415.     :param no_input: Suppress prompt to delete repo and just delete it.
+416.     :return: True if the content was deleted
+417.     """
+418.     # Suppress prompt if called via API
+419.     if no_input:
+420.         ok_to_delete = True
+421.     else:
+422.         question = (
+423.             f"You've downloaded {path} before. Is it okay to delete and re-download it?"
+424.         )
+425. 
+426.         ok_to_delete = read_user_yes_no(question, 'yes')
+427. 
+428.     if ok_to_delete:
+429.         if os.path.isdir(path):
+430.             rmtree(path)
+431.         else:
+432.             os.remove(path)
+433.         return True
+434.     ok_to_reuse = read_user_yes_no("Do you want to re-use the existing version?", 'yes')
+435. 
+436.     if ok_to_reuse:
+437.         return False
+438. 
+439.     raise OperationCancelled(
+440.         "User declined to delete the existing repo and declined to reuse it."
+441.     )
+442.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 25s</sub>
+
+### 💬 Copilot
+
+Now I see the issue. The `prompt_and_delete` function raises `OperationCancelled` exception when the user says no to both prompts. The issue says it used to exit cleanly with `sys.exit(0)`. Let me check what the previous behavior was.
+
+---
+
+<sub>⏱️ 26s</sub>
+
+### ✅ `bash`
+
+**Check git history for prompt.py**
+
+$ cd /tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_claude-opus-4.6_k2gijt9_/repo && git log --oneline -10 -- cookiecutter/prompt.py
+
+```
+5699711 Initial commit
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 30s</sub>
+
+### ✅ `bash`
+
+**Check git history for exceptions**
+
+$ cd /tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_claude-opus-4.6_k2gijt9_/repo && git log --oneline -10 -- cookiecutter/exceptions.py
+
+```
+5699711 Initial commit
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 37s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_claude-opus-4.6_k2gijt9_/repo/cookiecutter/prompt.py.**
+
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_claude-opus-4.6_k2gijt9_/repo/cookiecutter/prompt.py
+
+```
+File /tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_claude-opus-4.6_k2gijt9_/repo/cookiecutter/prompt.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 41s</sub>
+
+### 💬 Copilot
+
+Now I need to add the `sys` import:
+
+---
+
+<sub>⏱️ 41s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_claude-opus-4.6_k2gijt9_/repo/cookiecutter/prompt.py.**
+
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_claude-opus-4.6_k2gijt9_/repo/cookiecutter/prompt.py (lines 1-10)
+
+<details>
+<summary>10 lines</summary>
+
+```
+1. """Functions for prompting the user for project info."""
+2. 
+3. from __future__ import annotations
+4. 
+5. import json
+6. import os
+7. import re
+8. from collections import OrderedDict
+9. from collections.abc import Iterator
+10. from itertools import starmap
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 45s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_claude-opus-4.6_k2gijt9_/repo/cookiecutter/prompt.py.**
+
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_claude-opus-4.6_k2gijt9_/repo/cookiecutter/prompt.py
+
+```
+File /tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_claude-opus-4.6_k2gijt9_/repo/cookiecutter/prompt.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 50s</sub>
+
+### 💬 Copilot
+
+Now let me also check if `OperationCancelled` is still used elsewhere (it's still imported but no longer used in this function):
+
+---
+
+<sub>⏱️ 50s</sub>
+
+### ✅ `grep`
+
+**OperationCancelled**
+
+"OperationCancelled" (cookiecutter)
+
+```
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_claude-opus-4.6_k2gijt9_/repo/cookiecutter/prompt.py:18:from cookiecutter.exceptions import OperationCancelled, UndefinedVariableInTemplate
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_claude-opus-4.6_k2gijt9_/repo/cookiecutter/cli.py:28:    OperationCancelled,
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_claude-opus-4.6_k2gijt9_/repo/cookiecutter/cli.py:246:        OperationCancelled,
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_claude-opus-4.6_k2gijt9_/repo/cookiecutter/exceptions.py:174:class OperationCancelled(CookiecutterException):
+```
+
+
+---
+
+<sub>⏱️ 55s</sub>
+
+### 💬 Copilot
+
+`OperationCancelled` is no longer used in prompt.py, so let me clean up the unused import:
+
+---
+
+<sub>⏱️ 55s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_claude-opus-4.6_k2gijt9_/repo/cookiecutter/prompt.py.**
+
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_claude-opus-4.6_k2gijt9_/repo/cookiecutter/prompt.py
+
+```
+File /tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_claude-opus-4.6_k2gijt9_/repo/cookiecutter/prompt.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 1m 3s</sub>
+
+### 💬 Copilot
+
+Now let's run the tests:
+
+---
+
+<sub>⏱️ 1m 5s</sub>
+
+### ✅ `bash`
+
+**Run the specified tests**
+
+$ docker exec bugbash-501dd157 bash -c "cd /repo && python3 -m pytest tests/test_prompt.py::test_prompt_should_ask_and_exit_on_user_no_answer tests/test_prompt.py::test_prompt_should_ask_and_keep_repo_on_no_reuse -xvs"
+
+<details>
+<summary>34 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: cov-6.2.1, mock-3.14.1, anyio-4.10.0
+collecting ... collected 2 items
+
+tests/test_prompt.py::test_prompt_should_ask_and_exit_on_user_no_answer PASSED
+tests/test_prompt.py::test_prompt_should_ask_and_keep_repo_on_no_reuse PASSED
+
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.10.20-final-0 _______________
+
+Name                          Stmts   Miss  Cover   Missing
+-----------------------------------------------------------
+cookiecutter/__init__.py          2      0   100%
+cookiecutter/cli.py              77     77     0%   3-260
+cookiecutter/config.py           61     45    26%   38-39, 48-58, 63-86, 112-140
+cookiecutter/environment.py      23     14    39%   28-43, 51-56, 71
+cookiecutter/exceptions.py       27      4    85%   137-139, 143
+cookiecutter/extensions.py       70     70     0%   3-175
+cookiecutter/find.py             16     16     0%   3-38
+cookiecutter/generate.py        208    208     0%   3-476
+cookiecutter/hooks.py            91     91     0%   3-201
+cookiecutter/log.py              22     22     0%   3-56
+cookiecutter/main.py             92     92     0%   8-255
+cookiecutter/prompt.py          191    145    24%   31-42, 53-58, 75-80, 88, 100-135, 146-158, 171, 181-189, 220-236, 241-247, 257-259, 275-281, 292-365, 378-405, 421, 430-434, 438
+cookiecutter/replay.py           25     25     0%   7-51
+cookiecutter/repository.py       42     42     0%   3-139
+cookiecutter/utils.py            53     31    42%   31-32, 40, 48-53, 62-68, 76-77, 83-89, 94-99, 104-106
+cookiecutter/vcs.py              65     65     0%   3-160
+cookiecutter/zipfile.py          64     64     0%   3-125
+-----------------------------------------------------------
+TOTAL                          1129   1011    10%
+============================== 2 passed in 0.33s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 11s</sub>
+
+### 💬 Copilot
+
+Both tests pass. Let me show the final diff:
+
+---
+
+<sub>⏱️ 1m 11s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_claude-opus-4.6_k2gijt9_/repo && git diff
+
+<details>
+<summary>27 lines</summary>
+
+```diff
+diff --git a/cookiecutter/prompt.py b/cookiecutter/prompt.py
+index 18cc5fc..a2bf3b9 100644
+--- a/cookiecutter/prompt.py
++++ b/cookiecutter/prompt.py
+@@ -5,6 +5,7 @@ from __future__ import annotations
+ import json
+ import os
+ import re
++import sys
+ from collections import OrderedDict
+ from collections.abc import Iterator
+ from itertools import starmap
+@@ -14,7 +15,7 @@ from typing import TYPE_CHECKING, Any, TypeAlias
+ from jinja2.exceptions import UndefinedError
+ from rich.prompt import Confirm, InvalidResponse, Prompt, PromptBase
+ 
+-from cookiecutter.exceptions import OperationCancelled, UndefinedVariableInTemplate
++from cookiecutter.exceptions import UndefinedVariableInTemplate
+ from cookiecutter.utils import create_env_with_context, rmtree
+ 
+ if TYPE_CHECKING:
+@@ -436,6 +437,4 @@ def prompt_and_delete(path: Path | str, no_input: bool = False) -> bool:
+     if ok_to_reuse:
+         return False
+ 
+-    raise OperationCancelled(
+-        "User declined to delete the existing repo and declined to reuse it."
+-    )
++    sys.exit(0)
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 18s</sub>
+
+### 💬 Copilot
+
+**Fix:** Replaced `raise OperationCancelled(...)` with `sys.exit(0)` in `prompt_and_delete()`. When a user declines both re-downloading and reusing an existing template, the function should exit cleanly instead of raising an exception. This restores the previous graceful exit behavior that downstream scripts depend on.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
