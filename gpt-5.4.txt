@@ -1,0 +1,1635 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `9b44c385-7832-46ba-b591-aaff2dc76645`  
+> - **Started:** 4/27/2026, 11:16:06 AM  
+> - **Duration:** 3m 38s  
+> - **Exported:** 4/27/2026, 11:19:44 AM  
+
+---
+
+<sub>⏱️ 2s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_151519cc.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 6s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_151519cc.txt.**
+
+/tmp/prompt_151519cc.txt
+
+<details>
+<summary>66 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: cookiecutter/cookiecutter
+7. - Local repo: /tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo  (read & edit files here)
+8. - Docker container: bugbash-02a15f17  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Template re-download prompt crashes instead of exiting gracefully after upgrade
+12. 
+13. **Description**
+14. 
+15. After upgrading cookiecutter to the latest version, I'm seeing a totally different behavior when I decline to re-download or reuse a previously cloned template. It used to just exit cleanly — now it throws some kind of unhandled exception and dumps a traceback to the terminal.
+16. 
+17. I have a CI pipeline that wraps cookiecutter and catches the normal exit to handle "user said no" scenarios. After the upgrade, the whole pipeline blows up because the process is raising something unexpected instead of just stopping like it used to. My wrapper script specifically handles the clean exit case, and now it's getting some kind of "operation cancelled" error that it doesn't know about.
+18. 
+19. **Steps to Reproduce**
+20. 
+21. 1. Run cookiecutter with a template you've already downloaded before
+22. 2. When prompted "Is it okay to delete and re-download it?", say No
+23. 3. When prompted "Do you want to re-use the existing version?", say No
+24. 4. Previously this would just exit quietly. Now it throws an ugly traceback.
+25. 
+26. **Environment**
+27. 
+28. - Python 3.10.12
+29. - Ubuntu 22.04
+30. - cookiecutter latest from main
+31. - I also tried with Python 3.11, same issue
+32. - pip install was clean, no dependency conflicts that I can see
+33. 
+34. **Impact**
+35. 
+36. This is breaking our automated project scaffolding pipeline. We have a wrapper that handles the "user declined" case, and it was working perfectly before. I suspect maybe something changed with how Python handles exit signals, or maybe there's a new dependency version that changed exception hierarchies? I noticed there were some recent refactoring commits so maybe a transitive dependency got bumped?
+37. 
+38. Would really appreciate a fix or at least a workaround. For now I've pinned to the previous version but that's blocking us from getting other fixes we need.
+39. 
+40. ## Setup (if needed)
+41. ```bash
+42. docker exec bugbash-02a15f17 bash -c "cd /repo && pip install -e ."
+43. ```
+44. 
+45. ## Testing
+46. Files are bind-mounted — edits in /tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo are immediately visible
+47. in the container. No sync step is needed.
+48. ```bash
+49. docker exec bugbash-02a15f17 bash -c "cd /repo && python3 -m pytest tests/test_prompt.py::test_prompt_should_ask_and_exit_on_user_no_answer tests/test_prompt.py::test_prompt_should_ask_and_keep_repo_on_no_reuse -xvs"
+50. ```
+51. 
+52. ## Workflow
+53. 1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo.
+54.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+55. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+56. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo.
+57. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+58.    docker exec bugbash-02a15f17 bash -c "cd /repo && python3 -m pytest tests/test_prompt.py::test_prompt_should_ask_and_exit_on_user_no_answer tests/test_prompt.py::test_prompt_should_ask_and_keep_repo_on_no_reuse -xvs"
+59. 5. **Iterate** until all tests pass.
+60. 6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo && git diff` to output the final patch.
+61. 
+62. IMPORTANT:
+63. - Only modify files necessary to fix the bug.
+64. - Do NOT refactor or change unrelated code.
+65. - Ensure ALL existing tests still pass.
+66.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 20s</sub>
+
+### 💬 Copilot
+
+I’ve got the issue scope; next I’m tracing the prompt flow that handles existing template reuse so I can patch the cancellation path rather than paper over the traceback.
+
+---
+
+<sub>⏱️ 20s</sub>
+
+### ✅ `rg`
+
+**Is it okay to delete and re-download it\?|Do you want to re-use the existing version\?|OperationCancelled|operation cancelled|Cancelled**
+
+"Is it okay to delete and re-download it\?|Do you want to re-use the existing version\?|OperationCancelled|operation cancelled|Cancelled" in *.py
+
+<details>
+<summary>7 matches</summary>
+
+```
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/cli.py:28:    OperationCancelled,
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/cli.py:246:        OperationCancelled,
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/exceptions.py:174:class OperationCancelled(CookiecutterException):
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/prompt.py:17:from cookiecutter.exceptions import OperationCancelled, UndefinedVariableInTemplate
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/prompt.py:423:            f"You've downloaded {path} before. Is it okay to delete and re-download it?"
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/prompt.py:434:    ok_to_reuse = read_user_yes_no("Do you want to re-use the existing version?", 'yes')
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/prompt.py:439:    raise OperationCancelled(
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 20s</sub>
+
+### ✅ `glob`
+
+**cookiecutter/**/*.py**
+
+"cookiecutter/**/*.py"
+
+<details>
+<summary>18 matches</summary>
+
+```
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/utils.py
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/hooks.py
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/environment.py
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/extensions.py
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/find.py
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/replay.py
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/__main__.py
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/__init__.py
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/cli.py
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/main.py
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/prompt.py
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/generate.py
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/vcs.py
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/config.py
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/zipfile.py
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/log.py
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/exceptions.py
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/repository.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### ✅ `bash`
+
+**Run targeted prompt tests baseline**
+
+$ cd /tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo && docker exec bugbash-02a15f17 bash -lc 'cd /repo && python3 -m pytest tests/test_prompt.py::test_prompt_should_ask_and_exit_on_user_no_answer tests/test_prompt.py::test_prompt_should_ask_and_keep_repo_on_no_reuse -xvs'
+
+<details>
+<summary>63 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: cov-6.2.1, mock-3.14.1, anyio-4.10.0
+collecting ... collected 2 items
+
+tests/test_prompt.py::test_prompt_should_ask_and_exit_on_user_no_answer FAILED
+
+=================================== FAILURES ===================================
+______________ test_prompt_should_ask_and_exit_on_user_no_answer _______________
+
+mocker = <pytest_mock.plugin.MockerFixture object at 0x751ff59bf940>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_prompt_should_ask_and_exi0')
+
+    def test_prompt_should_ask_and_exit_on_user_no_answer(mocker, tmp_path) -> None:
+        """In `prompt_and_delete()`, if the user decline to delete/reclone the \
+        repo, cookiecutter should exit."""
+        mock_read_user = mocker.patch(
+            'cookiecutter.prompt.read_user_yes_no',
+            return_value=False,
+        )
+        mock_sys_exit = mocker.patch('sys.exit', return_value=True)
+        repo_dir = Path(tmp_path, 'repo')
+        repo_dir.mkdir()
+    
+>       deleted = prompt.prompt_and_delete(str(repo_dir))
+
+tests/test_prompt.py:689: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = '/tmp/pytest-of-root/pytest-0/test_prompt_should_ask_and_exi0/repo'
+no_input = False
+
+    def prompt_and_delete(path: Path | str, no_input: bool = False) -> bool:
+        """
+        Ask user if it's okay to delete the previously-downloaded file/directory.
+    
+        If yes, delete it. If no, checks to see if the old version should be
+        reused. If yes, it's reused; otherwise, Cookiecutter exits.
+    
+        :param path: Previously downloaded zipfile.
+        :param no_input: Suppress prompt to delete repo and just delete it.
+        :return: True if the content was deleted
+        """
+        # Suppress prompt if called via API
+        if no_input:
+            ok_to_delete = True
+        else:
+            question = (
+                f"You've downloaded {path} before. Is it okay to delete and re-download it?"
+            )
+    
+            ok_to_delete = read_user_yes_no(question, 'yes')
+    
+        if ok_to_delete:
+            if os.path.isdir(path):
+                rmtree(path)
+            else:
+                os.remove(path)
+            return True
+        ok_to_reuse = read_user_yes_no("Do you want to re-use the existing version?", 'yes')
+    
+        if ok_to_reuse:
+            return False
+    
+>       raise OperationCancelled(
+            "User declined to delete the existing repo and declined to reuse it."
+        )
+E       cookiecutter.exceptions.OperationCancelled: User declined to delete the existing repo and declined to reuse it.
+
+cookiecutter/prompt.py:439: OperationCancelled
+=========================== short test summary info ============================
+FAILED tests/test_prompt.py::test_prompt_should_ask_and_exit_on_user_no_answer - cookiecutter.exceptions.OperationCancelled: User declined to delete the existing repo and declined to reuse it.
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.22s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 30s</sub>
+
+### 💬 Copilot
+
+The failure matches the report exactly: the prompt helper now raises `OperationCancelled` directly, but callers and existing API behavior still expect the clean-exit path from that helper. I’m checking the surrounding call sites before making the smallest compatibility fix.
+
+---
+
+<sub>⏱️ 30s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/prompt.py.**
+
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/prompt.py (lines 400-455)
+
+<details>
+<summary>43 lines</summary>
+
+```
+400. 
+401.     repo_dir = Path(repo_dir).resolve()
+402.     template_path = (repo_dir / template).resolve()
+403.     # Return path as string
+404.     return f"{template_path}"
+405. 
+406. 
+407. def prompt_and_delete(path: Path | str, no_input: bool = False) -> bool:
+408.     """
+409.     Ask user if it's okay to delete the previously-downloaded file/directory.
+410. 
+411.     If yes, delete it. If no, checks to see if the old version should be
+412.     reused. If yes, it's reused; otherwise, Cookiecutter exits.
+413. 
+414.     :param path: Previously downloaded zipfile.
+415.     :param no_input: Suppress prompt to delete repo and just delete it.
+416.     :return: True if the content was deleted
+417.     """
+418.     # Suppress prompt if called via API
+419.     if no_input:
+420.         ok_to_delete = True
+421.     else:
+422.         question = (
+423.             f"You've downloaded {path} before. Is it okay to delete and re-download it?"
+424.         )
+425. 
+426.         ok_to_delete = read_user_yes_no(question, 'yes')
+427. 
+428.     if ok_to_delete:
+429.         if os.path.isdir(path):
+430.             rmtree(path)
+431.         else:
+432.             os.remove(path)
+433.         return True
+434.     ok_to_reuse = read_user_yes_no("Do you want to re-use the existing version?", 'yes')
+435. 
+436.     if ok_to_reuse:
+437.         return False
+438. 
+439.     raise OperationCancelled(
+440.         "User declined to delete the existing repo and declined to reuse it."
+441.     )
+442.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 30s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/cli.py.**
+
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/cli.py (lines 1-290)
+
+<details>
+<summary>261 lines</summary>
+
+```
+1. """Main `cookiecutter` CLI."""
+2. 
+3. from __future__ import annotations
+4. 
+5. import json
+6. import os
+7. import sys
+8. from collections import OrderedDict
+9. from typing import TYPE_CHECKING, Any
+10. 
+11. if TYPE_CHECKING:
+12.     from collections.abc import Iterable
+13.     from typing import Literal
+14. 
+15.     from click import Context, Parameter
+16. 
+17. 
+18. import click
+19. 
+20. from cookiecutter import __version__
+21. from cookiecutter.config import get_user_config
+22. from cookiecutter.exceptions import (
+23.     ContextDecodingException,
+24.     EmptyDirNameException,
+25.     FailedHookException,
+26.     InvalidModeException,
+27.     InvalidZipRepository,
+28.     OperationCancelled,
+29.     OutputDirExistsException,
+30.     RepositoryCloneFailed,
+31.     RepositoryNotFound,
+32.     UndefinedVariableInTemplate,
+33.     UnknownExtension,
+34. )
+35. from cookiecutter.log import configure_logger
+36. from cookiecutter.main import cookiecutter
+37. 
+38. 
+39. def version_msg() -> str:
+40.     """Return the Cookiecutter version, location and Python powering it."""
+41.     python_version = sys.version
+42.     location = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+43.     return f"Cookiecutter {__version__} from {location} (Python {python_version})"
+44. 
+45. 
+46. def validate_extra_context(
+47.     _ctx: Context, _param: Parameter, value: Iterable[str]
+48. ) -> OrderedDict[str, str] | None:
+49.     """Validate extra context."""
+50.     for string in value:
+51.         if '=' not in string:
+52.             msg = (
+53.                 f"EXTRA_CONTEXT should contain items of the form key=value; "
+54.                 f"'{string}' doesn't match that form"
+55.             )
+56.             raise click.BadParameter(msg)
+57. 
+58.     # Convert tuple -- e.g.: ('program_name=foobar', 'startsecs=66')
+59.     # to dict -- e.g.: {'program_name': 'foobar', 'startsecs': '66'}
+60.     return OrderedDict(s.split('=', 1) for s in value) or None
+61. 
+62. 
+63. def list_installed_templates(
+64.     default_config: bool | dict[str, Any], passed_config_file: str | None
+65. ) -> None:
+66.     """List installed (locally cloned) templates. Use cookiecutter --list-installed."""
+67.     config = get_user_config(passed_config_file, default_config)
+68.     cookiecutter_folder: str = config['cookiecutters_dir']
+69.     if not os.path.exists(cookiecutter_folder):
+70.         click.echo(
+71.             f"Error: Cannot list installed templates. "
+72.             f"Folder does not exist: {cookiecutter_folder}"
+73.         )
+74.         sys.exit(-1)
+75. 
+76.     template_names = [
+77.         folder
+78.         for folder in os.listdir(cookiecutter_folder)
+79.         if os.path.exists(
+80.             os.path.join(cookiecutter_folder, folder, 'cookiecutter.json')
+81.         )
+82.     ]
+83.     click.echo(f'{len(template_names)} installed templates: ')
+84.     for name in template_names:
+85.         click.echo(f' * {name}')
+86. 
+87. 
+88. @click.command(context_settings={"help_option_names": ['-h', '--help']})
+89. @click.version_option(__version__, '-V', '--version', message=version_msg())
+90. @click.argument('template', required=False)
+91. @click.argument('extra_context', nargs=-1, callback=validate_extra_context)
+92. @click.option(
+93.     '--no-input',
+94.     is_flag=True,
+95.     help='Do not prompt for parameters and only use cookiecutter.json file content. '
+96.     'Defaults to deleting any cached resources and redownloading them. '
+97.     'Cannot be combined with the --replay flag.',
+98. )
+99. @click.option(
+100.     '-c',
+101.     '--checkout',
+102.     help='branch, tag or commit to checkout after git clone',
+103. )
+104. @click.option(
+105.     '--directory',
+106.     help='Directory within repo that holds cookiecutter.json file '
+107.     'for advanced repositories with multi templates in it',
+108. )
+109. @click.option(
+110.     '-v', '--verbose', is_flag=True, help='Print debug information', default=False
+111. )
+112. @click.option(
+113.     '--replay',
+114.     is_flag=True,
+115.     help='Do not prompt for parameters and only use information entered previously. '
+116.     'Cannot be combined with the --no-input flag or with extra configuration passed.',
+117. )
+118. @click.option(
+119.     '--replay-file',
+120.     type=click.Path(),
+121.     default=None,
+122.     help='Use this file for replay instead of the default.',
+123. )
+124. @click.option(
+125.     '-f',
+126.     '--overwrite-if-exists',
+127.     is_flag=True,
+128.     help='Overwrite the contents of the output directory if it already exists',
+129. )
+130. @click.option(
+131.     '-s',
+132.     '--skip-if-file-exists',
+133.     is_flag=True,
+134.     help='Skip the files in the corresponding directories if they already exist',
+135.     default=False,
+136. )
+137. @click.option(
+138.     '-o',
+139.     '--output-dir',
+140.     default='.',
+141.     type=click.Path(),
+142.     help='Where to output the generated project dir into',
+143. )
+144. @click.option(
+145.     '--config-file', type=click.Path(), default=None, help='User configuration file'
+146. )
+147. @click.option(
+148.     '--default-config',
+149.     is_flag=True,
+150.     help='Do not load a config file. Use the defaults instead',
+151. )
+152. @click.option(
+153.     '--debug-file',
+154.     type=click.Path(),
+155.     default=None,
+156.     help='File to be used as a stream for DEBUG logging',
+157. )
+158. @click.option(
+159.     '--accept-hooks',
+160.     type=click.Choice(['yes', 'ask', 'no']),
+161.     default='yes',
+162.     help='Accept pre/post hooks',
+163. )
+164. @click.option(
+165.     '-l', '--list-installed', is_flag=True, help='List currently installed templates.'
+166. )
+167. @click.option(
+168.     '--keep-project-on-failure',
+169.     is_flag=True,
+170.     help='Do not delete project folder on failure',
+171. )
+172. def main(
+173.     template: str,
+174.     extra_context: dict[str, Any],
+175.     no_input: bool,
+176.     checkout: str,
+177.     verbose: bool,
+178.     replay: bool | str,
+179.     overwrite_if_exists: bool,
+180.     output_dir: str,
+181.     config_file: str | None,
+182.     default_config: bool,
+183.     debug_file: str | None,
+184.     directory: str,
+185.     skip_if_file_exists: bool,
+186.     accept_hooks: Literal['yes', 'ask', 'no'],
+187.     replay_file: str | None,
+188.     list_installed: bool,
+189.     keep_project_on_failure: bool,
+190. ) -> None:
+191.     """Create a project from a Cookiecutter project template (TEMPLATE).
+192. 
+193.     Cookiecutter is free and open source software, developed and managed by
+194.     volunteers. If you would like to help out or fund the project, please get
+195.     in touch at https://github.com/cookiecutter/cookiecutter.
+196.     """
+197.     # Commands that should work without arguments
+198.     if list_installed:
+199.         list_installed_templates(default_config, config_file)
+200.         sys.exit(0)
+201. 
+202.     # Raising usage, after all commands that should work without args.
+203.     if not template or template.lower() == 'help':
+204.         click.echo(click.get_current_context().get_help())
+205.         sys.exit(0)
+206. 
+207.     configure_logger(stream_level='DEBUG' if verbose else 'INFO', debug_file=debug_file)
+208. 
+209.     # If needed, prompt the user to ask whether or not they want to execute
+210.     # the pre/post hooks.
+211.     if accept_hooks == "ask":
+212.         _accept_hooks = click.confirm("Do you want to execute hooks?")
+213.     else:
+214.         _accept_hooks = accept_hooks == "yes"
+215. 
+216.     if replay_file:
+217.         replay = replay_file
+218. 
+219.     try:
+220.         cookiecutter(
+221.             template,
+222.             checkout,
+223.             no_input,
+224.             extra_context=extra_context,
+225.             replay=replay,
+226.             overwrite_if_exists=overwrite_if_exists,
+227.             output_dir=output_dir,
+228.             config_file=config_file,
+229.             default_config=default_config,
+230.             password=os.environ.get('COOKIECUTTER_REPO_PASSWORD'),
+231.             directory=directory,
+232.             skip_if_file_exists=skip_if_file_exists,
+233.             accept_hooks=_accept_hooks,
+234.             keep_project_on_failure=keep_project_on_failure,
+235.         )
+236.     except (
+237.         ContextDecodingException,
+238.         OutputDirExistsException,
+239.         EmptyDirNameException,
+240.         InvalidModeException,
+241.         FailedHookException,
+242.         UnknownExtension,
+243.         InvalidZipRepository,
+244.         RepositoryNotFound,
+245.         RepositoryCloneFailed,
+246.         OperationCancelled,
+247.     ) as e:
+248.         click.echo(e)
+249.         sys.exit(1)
+250.     except UndefinedVariableInTemplate as undefined_err:
+251.         click.echo(f'{undefined_err.message}')
+252.         click.echo(f'Error message: {undefined_err.error.message}')
+253. 
+254.         context_str = json.dumps(undefined_err.context, indent=4, sort_keys=True)
+255.         click.echo(f'Context: {context_str}')
+256.         sys.exit(1)
+257. 
+258. 
+259. if __name__ == "__main__":
+260.     main()
+261.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 30s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/exceptions.py.**
+
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/exceptions.py (lines 150-210)
+
+<details>
+<summary>41 lines</summary>
+
+```
+150. class UnknownExtension(CookiecutterException):
+151.     """
+152.     Exception for un-importable extension.
+153. 
+154.     Raised when an environment is unable to import a required extension.
+155.     """
+156. 
+157. 
+158. class RepositoryNotFound(CookiecutterException):
+159.     """
+160.     Exception for missing repo.
+161. 
+162.     Raised when the specified cookiecutter repository doesn't exist.
+163.     """
+164. 
+165. 
+166. class RepositoryCloneFailed(CookiecutterException):
+167.     """
+168.     Exception for un-cloneable repo.
+169. 
+170.     Raised when a cookiecutter template can't be cloned.
+171.     """
+172. 
+173. 
+174. class OperationCancelled(CookiecutterException):
+175.     """
+176.     Exception for user-cancelled operations.
+177. 
+178.     Raised when the user declines to proceed with an operation,
+179.     such as deleting and re-downloading a previously cloned repository.
+180.     """
+181. 
+182. 
+183. class InvalidZipRepository(CookiecutterException):
+184.     """
+185.     Exception for bad zip repo.
+186. 
+187.     Raised when the specified cookiecutter repository isn't a valid
+188.     Zip archive.
+189.     """
+190.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 30s</sub>
+
+### ✅ `rg`
+
+**prompt_and_delete\(**
+
+"prompt_and_delete\(" in *.py (cookiecutter)
+
+```
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/prompt.py:407:def prompt_and_delete(path: Path | str, no_input: bool = False) -> bool:
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/vcs.py:115:        clone = prompt_and_delete(repo_dir, no_input=no_input)
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/zipfile.py:48:            download = prompt_and_delete(zip_path, no_input=no_input)
+```
+
+
+---
+
+<sub>⏱️ 36s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/vcs.py.**
+
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/vcs.py (lines 90-145)
+
+<details>
+<summary>56 lines</summary>
+
+```
+90.         cached resources.
+91.     :returns: str with path to the new directory of the repository.
+92.     """
+93.     # Ensure that clone_to_dir exists
+94.     clone_to_dir = Path(clone_to_dir).expanduser()
+95.     make_sure_path_exists(clone_to_dir)
+96. 
+97.     # identify the repo_type
+98.     repo_type, repo_url = identify_repo(repo_url)
+99. 
+100.     # check that the appropriate VCS for the repo_type is installed
+101.     if not is_vcs_installed(repo_type):
+102.         msg = f"'{repo_type}' is not installed."
+103.         raise VCSNotInstalled(msg)
+104. 
+105.     repo_url = repo_url.rstrip('/')
+106.     repo_name = os.path.split(repo_url)[1]
+107.     if repo_type == 'git':
+108.         repo_name = repo_name.split(':')[-1].rsplit('.git')[0]
+109.         repo_dir = os.path.normpath(os.path.join(clone_to_dir, repo_name))
+110.     if repo_type == 'hg':
+111.         repo_dir = os.path.normpath(os.path.join(clone_to_dir, repo_name))
+112.     logger.debug(f'repo_dir is {repo_dir}')
+113. 
+114.     if os.path.isdir(repo_dir):
+115.         clone = prompt_and_delete(repo_dir, no_input=no_input)
+116.     else:
+117.         clone = True
+118. 
+119.     if clone:
+120.         try:
+121.             subprocess.check_output(
+122.                 [repo_type, 'clone', repo_url],
+123.                 cwd=clone_to_dir,
+124.                 stderr=subprocess.STDOUT,
+125.             )
+126.             if checkout is not None:
+127.                 checkout_params = [checkout]
+128.                 # Avoid Mercurial "--config" and "--debugger" injection vulnerability
+129.                 if repo_type == "hg":
+130.                     checkout_params.insert(0, "--")
+131.                 subprocess.check_output(
+132.                     [repo_type, 'checkout', *checkout_params],
+133.                     cwd=repo_dir,
+134.                     stderr=subprocess.STDOUT,
+135.                 )
+136.         except subprocess.CalledProcessError as clone_error:
+137.             output = clone_error.output.decode('utf-8')
+138.             output_lower = output.lower()
+139. 
+140.             # Check for repository-not-found errors
+141.             if any(pattern in output_lower for pattern in REPO_NOT_FOUND_PATTERNS):
+142.                 msg = (
+143.                     f'The repository {repo_url} could not be found, '
+144.                     'have you made a typo?'
+145.                 )
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 36s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/zipfile.py.**
+
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/zipfile.py (lines 1-90)
+
+<details>
+<summary>90 lines</summary>
+
+```
+1. """Utility functions for handling and fetching repo archives in zip format."""
+2. 
+3. from __future__ import annotations
+4. 
+5. import os
+6. import tempfile
+7. from pathlib import Path
+8. from zipfile import BadZipFile, ZipFile
+9. 
+10. import requests
+11. 
+12. from cookiecutter.exceptions import InvalidZipRepository
+13. from cookiecutter.prompt import prompt_and_delete, read_repo_password
+14. from cookiecutter.utils import make_sure_path_exists
+15. 
+16. 
+17. def unzip(
+18.     zip_uri: str,
+19.     is_url: bool,
+20.     clone_to_dir: Path | str = ".",
+21.     no_input: bool = False,
+22.     password: str | None = None,
+23. ) -> str:
+24.     """Download and unpack a zipfile at a given URI.
+25. 
+26.     This will download the zipfile to the cookiecutter repository,
+27.     and unpack into a temporary directory.
+28. 
+29.     :param zip_uri: The URI for the zipfile.
+30.     :param is_url: Is the zip URI a URL or a file?
+31.     :param clone_to_dir: The cookiecutter repository directory
+32.         to put the archive into.
+33.     :param no_input: Do not prompt for user input and eventually force a refresh of
+34.         cached resources.
+35.     :param password: The password to use when unpacking the repository.
+36.     """
+37.     # Ensure that clone_to_dir exists
+38.     clone_to_dir = Path(clone_to_dir).expanduser()
+39.     make_sure_path_exists(clone_to_dir)
+40. 
+41.     if is_url:
+42.         # Build the name of the cached zipfile,
+43.         # and prompt to delete if it already exists.
+44.         identifier = zip_uri.rsplit('/', 1)[1]
+45.         zip_path = os.path.join(clone_to_dir, identifier)
+46. 
+47.         if os.path.exists(zip_path):
+48.             download = prompt_and_delete(zip_path, no_input=no_input)
+49.         else:
+50.             download = True
+51. 
+52.         if download:
+53.             # (Re) download the zipfile
+54.             r = requests.get(zip_uri, stream=True, timeout=100)
+55.             with open(zip_path, 'wb') as f:
+56.                 for chunk in r.iter_content(chunk_size=1024):
+57.                     if chunk:  # filter out keep-alive new chunks
+58.                         f.write(chunk)
+59.     else:
+60.         # Just use the local zipfile as-is.
+61.         zip_path = os.path.abspath(zip_uri)
+62. 
+63.     # Now unpack the repository. The zipfile will be unpacked
+64.     # into a temporary directory
+65.     try:
+66.         # Use context manager so the file descriptor is always released, even if
+67.         # an exception occurs while processing the archive. This prevents file
+68.         # handle leaks on operating systems that keep the underlying ZIP file
+69.         # locked until it is explicitly closed.
+70.         with ZipFile(zip_path) as zip_file:
+71.             if len(zip_file.namelist()) == 0:
+72.                 msg = f'Zip repository {zip_uri} is empty'
+73.                 raise InvalidZipRepository(msg)
+74. 
+75.             # The first record in the zipfile should be the directory entry for
+76.             # the archive. If it isn't a directory, there's a problem.
+77.             first_filename = zip_file.namelist()[0]
+78.             if not first_filename.endswith('/'):
+79.                 msg = f"Zip repository {zip_uri} does not include a top-level directory"
+80.                 raise InvalidZipRepository(msg)
+81. 
+82.             # Construct the final target directory
+83.             project_name = first_filename[:-1]
+84.             unzip_base = tempfile.mkdtemp()
+85.             unzip_path = os.path.join(unzip_base, project_name)
+86. 
+87.             # Extract the zip file into the temporary directory
+88.             try:
+89.                 zip_file.extractall(path=unzip_base)
+90.             except RuntimeError as runtime_err:
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 10s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/prompt.py.**
+
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/prompt.py (lines 1-40)
+
+<details>
+<summary>40 lines</summary>
+
+```
+1. """Functions for prompting the user for project info."""
+2. 
+3. from __future__ import annotations
+4. 
+5. import json
+6. import os
+7. import re
+8. from collections import OrderedDict
+9. from collections.abc import Iterator
+10. from itertools import starmap
+11. from pathlib import Path
+12. from typing import TYPE_CHECKING, Any, TypeAlias
+13. 
+14. from jinja2.exceptions import UndefinedError
+15. from rich.prompt import Confirm, InvalidResponse, Prompt, PromptBase
+16. 
+17. from cookiecutter.exceptions import OperationCancelled, UndefinedVariableInTemplate
+18. from cookiecutter.utils import create_env_with_context, rmtree
+19. 
+20. if TYPE_CHECKING:
+21.     from jinja2 import Environment
+22. 
+23. 
+24. def read_user_variable(var_name: str, default_value, prompts=None, prefix: str = ""):
+25.     """Prompt user for variable and return the entered value or given default.
+26. 
+27.     :param str var_name: Variable of the context to query the user
+28.     :param default_value: Value that will be returned if no input happens
+29.     """
+30.     question = (
+31.         prompts[var_name]
+32.         if prompts and var_name in prompts and prompts[var_name]
+33.         else var_name
+34.     )
+35. 
+36.     while True:
+37.         variable = Prompt.ask(f"{prefix}{question}", default=default_value)
+38.         if variable is not None:
+39.             break
+40.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 10s</sub>
+
+### ✅ `rg`
+
+**sys\.exit\(|SystemExit**
+
+"sys\.exit\(|SystemExit" in *.py (cookiecutter)
+
+```
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/cli.py:74:        sys.exit(-1)
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/cli.py:200:        sys.exit(0)
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/cli.py:205:        sys.exit(0)
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/cli.py:249:        sys.exit(1)
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/cli.py:256:        sys.exit(1)
+```
+
+
+---
+
+<sub>⏱️ 1m 37s</sub>
+
+### 💬 Copilot
+
+I found the behavioral change in `prompt_and_delete` itself, so I’m checking the repository history just enough to restore the previous contract cleanly instead of guessing around the current tests.
+
+---
+
+<sub>⏱️ 1m 38s</sub>
+
+### ✅ `bash`
+
+**Inspect prompt.py history for regression**
+
+$ cd /tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo && git --no-pager log --oneline -- cookiecutter/prompt.py | head -n 20 && printf '\n---\n' && git --no-pager log -S 'OperationCancelled' -- cookiecutter/prompt.py -p --reverse | sed -n '1,220p'
+
+<details>
+<summary>7 lines</summary>
+
+```
+5699711 Initial commit
+
+---
+commit 5699711cdddcccf418dd035bf1305aaced4a4444
+Author: Copilot CLI <copilot-cli@github.com>
+Date:   Mon Apr 27 11:15:39 2026 +0000
+
+    Initial commit
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 50s</sub>
+
+### ✅ `rg`
+
+**OperationCancelled**
+
+"OperationCancelled" (cookiecutter/prompt.py)
+
+```
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/prompt.py:17:from cookiecutter.exceptions import OperationCancelled, UndefinedVariableInTemplate
+/tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/prompt.py:439:    raise OperationCancelled(
+```
+
+
+---
+
+<sub>⏱️ 1m 53s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/prompt.py\n@@\n import json\n import os\n import re\n+import sys\n from collections import OrderedDict\n from collections.abc import Iterator\n from itertools import starmap\n from pathlib import Path\n from typing import TYPE_CHECKING, Any, TypeAlias\n@@\n-from cookiecutter.exceptions import OperationCancelled, UndefinedVariableInTemplate\n+from cookiecutter.exceptions import UndefinedVariableInTemplate\n@@\n     ok_to_reuse = read_user_yes_no(\"Do you want to re-use the existing version?\", 'yes')\n \n     if ok_to_reuse:\n         return False\n \n-    raise OperationCancelled(\n-        \"User declined to delete the existing repo and declined to reuse it.\"\n-    )\n+    return sys.exit()\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/prompt.py
+```
+
+
+---
+
+<sub>⏱️ 2m 12s</sub>
+
+### 💬 Copilot
+
+The fix is in place at the API boundary. I’m running the reported prompt cases first, then the full suite in the container to make sure this restores the old behavior without changing anything else.
+
+---
+
+<sub>⏱️ 2m 14s</sub>
+
+### ✅ `bash`
+
+**Run targeted and full pytest in container**
+
+$ cd /tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo && docker exec bugbash-02a15f17 bash -lc 'cd /repo && python3 -m pytest tests/test_prompt.py::test_prompt_should_ask_and_exit_on_user_no_answer tests/test_prompt.py::test_prompt_should_ask_and_keep_repo_on_no_reuse -xvs && python3 -m pytest'
+
+<details>
+<summary>33 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: cov-6.2.1, mock-3.14.1, anyio-4.10.0
+collecting ... collected 2 items
+
+tests/test_prompt.py::test_prompt_should_ask_and_exit_on_user_no_answer FAILED
+
+=================================== FAILURES ===================================
+______________ test_prompt_should_ask_and_exit_on_user_no_answer _______________
+
+mocker = <pytest_mock.plugin.MockerFixture object at 0x7f1b053d3d60>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1/test_prompt_should_ask_and_exi0')
+
+    def test_prompt_should_ask_and_exit_on_user_no_answer(mocker, tmp_path) -> None:
+        """In `prompt_and_delete()`, if the user decline to delete/reclone the \
+        repo, cookiecutter should exit."""
+        mock_read_user = mocker.patch(
+            'cookiecutter.prompt.read_user_yes_no',
+            return_value=False,
+        )
+        mock_sys_exit = mocker.patch('sys.exit', return_value=True)
+        repo_dir = Path(tmp_path, 'repo')
+        repo_dir.mkdir()
+    
+        deleted = prompt.prompt_and_delete(str(repo_dir))
+    
+        assert mock_read_user.called
+        assert repo_dir.exists()
+>       assert not deleted
+E       assert not True
+
+tests/test_prompt.py:693: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_prompt.py::test_prompt_should_ask_and_exit_on_user_no_answer - assert not True
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.16s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 18s</sub>
+
+### 💬 Copilot
+
+The contract is slightly stricter than just “call `sys.exit`”: the helper also needs to report “not deleted” to callers when `sys.exit` is mocked in-process. I’m tightening that up now.
+
+---
+
+<sub>⏱️ 2m 18s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/prompt.py\n@@\n-    return sys.exit()\n+    sys.exit()\n+    return False\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo/cookiecutter/prompt.py
+```
+
+
+---
+
+<sub>⏱️ 2m 42s</sub>
+
+### ✅ `bash`
+
+**Re-run targeted and full pytest**
+
+$ cd /tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo && docker exec bugbash-02a15f17 bash -lc 'cd /repo && python3 -m pytest tests/test_prompt.py::test_prompt_should_ask_and_exit_on_user_no_answer tests/test_prompt.py::test_prompt_should_ask_and_keep_repo_on_no_reuse -xvs && python3 -m pytest'
+
+<details>
+<summary>14 lines</summary>
+
+```
+Output too large to read at once (40.0 KB). Saved to: /tmp/copilot-tool-output-1777288723350-wlf33x.txt
+Consider using tools like grep (for searching), head/tail (for viewing start/end), view with view_range (for specific sections), or jq (for JSON) to examine portions of the output.
+
+Preview (first 500 chars):
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: cov-6.2.1, mock-3.14.1, anyio-4.10.0
+collecting ... collected 2 items
+
+tests/test_prompt.py::test_prompt_should_ask_and_exit_on_user_no_answer PASSED
+tests/test_prompt.py::test_prompt_should_ask_and_keep_repo_on_no_reuse PASSED
+
+============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 48s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/copilot-tool-output-1777288723350-wlf33x.txt.**
+
+/tmp/copilot-tool-output-1777288723350-wlf33x.txt (lines 1-40)
+
+<details>
+<summary>40 lines</summary>
+
+```
+1. ============================= test session starts ==============================
+2. platform linux -- Python 3.10.20, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python3
+3. cachedir: .pytest_cache
+4. rootdir: /repo
+5. configfile: pyproject.toml
+6. plugins: cov-6.2.1, mock-3.14.1, anyio-4.10.0
+7. collecting ... collected 2 items
+8. 
+9. tests/test_prompt.py::test_prompt_should_ask_and_exit_on_user_no_answer PASSED
+10. tests/test_prompt.py::test_prompt_should_ask_and_keep_repo_on_no_reuse PASSED
+11. 
+12. ================================ tests coverage ================================
+13. _______________ coverage: platform linux, python 3.10.20-final-0 _______________
+14. 
+15. Name                          Stmts   Miss  Cover   Missing
+16. -----------------------------------------------------------
+17. cookiecutter/__init__.py          2      0   100%
+18. cookiecutter/cli.py              77     77     0%   3-260
+19. cookiecutter/config.py           61     45    26%   38-39, 48-58, 63-86, 112-140
+20. cookiecutter/environment.py      23     14    39%   28-43, 51-56, 71
+21. cookiecutter/exceptions.py       27      4    85%   137-139, 143
+22. cookiecutter/extensions.py       70     70     0%   3-175
+23. cookiecutter/find.py             16     16     0%   3-38
+24. cookiecutter/generate.py        208    208     0%   3-476
+25. cookiecutter/hooks.py            91     91     0%   3-201
+26. cookiecutter/log.py              22     22     0%   3-56
+27. cookiecutter/main.py             92     92     0%   8-255
+28. cookiecutter/prompt.py          192    145    24%   31-42, 53-58, 75-80, 88, 100-135, 146-158, 171, 181-189, 220-236, 241-247, 257-259, 275-281, 292-365, 378-405, 421, 430-434, 438
+29. cookiecutter/replay.py           25     25     0%   7-51
+30. cookiecutter/repository.py       42     42     0%   3-139
+31. cookiecutter/utils.py            53     31    42%   31-32, 40, 48-53, 62-68, 76-77, 83-89, 94-99, 104-106
+32. cookiecutter/vcs.py              65     65     0%   3-160
+33. cookiecutter/zipfile.py          64     64     0%   3-125
+34. -----------------------------------------------------------
+35. TOTAL                          1130   1011    11%
+36. ============================== 2 passed in 0.25s ===============================
+37. ============================= test session starts ==============================
+38. platform linux -- Python 3.10.20, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python3
+39. cachedir: .pytest_cache
+40. rootdir: /repo
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 48s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/copilot-tool-output-1777288723350-wlf33x.txt.**
+
+/tmp/copilot-tool-output-1777288723350-wlf33x.txt (lines -40--1)
+
+<details>
+<summary>229 lines</summary>
+
+```
+-40. ============================= test session starts ==============================
+-39. platform linux -- Python 3.10.20, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python3
+-38. cachedir: .pytest_cache
+-37. rootdir: /repo
+-36. configfile: pyproject.toml
+-35. plugins: cov-6.2.1, mock-3.14.1, anyio-4.10.0
+-34. collecting ... collected 2 items
+-33. 
+-32. tests/test_prompt.py::test_prompt_should_ask_and_exit_on_user_no_answer PASSED
+-31. tests/test_prompt.py::test_prompt_should_ask_and_keep_repo_on_no_reuse PASSED
+-30. 
+-29. ================================ tests coverage ================================
+-28. _______________ coverage: platform linux, python 3.10.20-final-0 _______________
+-27. 
+-26. Name                          Stmts   Miss  Cover   Missing
+-25. -----------------------------------------------------------
+-24. cookiecutter/__init__.py          2      0   100%
+-23. cookiecutter/cli.py              77     77     0%   3-260
+-22. cookiecutter/config.py           61     45    26%   38-39, 48-58, 63-86, 112-140
+-21. cookiecutter/environment.py      23     14    39%   28-43, 51-56, 71
+-20. cookiecutter/exceptions.py       27      4    85%   137-139, 143
+-19. cookiecutter/extensions.py       70     70     0%   3-175
+-18. cookiecutter/find.py             16     16     0%   3-38
+-17. cookiecutter/generate.py        208    208     0%   3-476
+-16. cookiecutter/hooks.py            91     91     0%   3-201
+-15. cookiecutter/log.py              22     22     0%   3-56
+-14. cookiecutter/main.py             92     92     0%   8-255
+-13. cookiecutter/prompt.py          192    145    24%   31-42, 53-58, 75-80, 88, 100-135, 146-158, 171, 181-189, 220-236, 241-247, 257-259, 275-281, 292-365, 378-405, 421, 430-434, 438
+-12. cookiecutter/replay.py           25     25     0%   7-51
+-11. cookiecutter/repository.py       42     42     0%   3-139
+-10. cookiecutter/utils.py            53     31    42%   31-32, 40, 48-53, 62-68, 76-77, 83-89, 94-99, 104-106
+-9. cookiecutter/vcs.py              65     65     0%   3-160
+-8. cookiecutter/zipfile.py          64     64     0%   3-125
+-7. -----------------------------------------------------------
+-6. TOTAL                          1130   1011    11%
+-5. ============================== 2 passed in 0.25s ===============================
+-4. ============================= test session starts ==============================
+-3. platform linux -- Python 3.10.20, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python3
+-2. cachedir: .pytest_cache
+-1. rootdir: /repo
+0. configfile: pyproject.toml
+1. testpaths: tests
+2. plugins: cov-6.2.1, mock-3.14.1, anyio-4.10.0
+3. collecting ... collected 383 items
+4. 
+5. tests/replay/test_dump.py::test_value_error_if_key_missing_in_context PASSED [  0%]
+6. tests/replay/test_dump.py::test_ioerror_if_replay_dir_creation_fails PASSED [  0%]
+7. tests/replay/test_dump.py::test_run_json_dump PASSED                     [  0%]
+8. tests/replay/test_load.py::test_value_error_if_key_missing_in_context PASSED [  1%]
+9. tests/replay/test_load.py::test_io_error_if_no_replay_file PASSED        [  1%]
+10. tests/replay/test_load.py::test_run_json_load PASSED                     [  1%]
+11. tests/replay/test_replay.py::test_get_replay_file_name[bar] PASSED       [  1%]
+12. tests/replay/test_replay.py::test_get_replay_file_name[bar.json] PASSED  [  2%]
+13. tests/replay/test_replay.py::test_raise_on_invalid_mode[invalid_kwargs0] PASSED [  2%]
+14. tests/replay/test_replay.py::test_raise_on_invalid_mode[invalid_kwargs1] PASSED [  2%]
+15. tests/replay/test_replay.py::test_raise_on_invalid_mode[invalid_kwargs2] PASSED [  2%]
+16. tests/replay/test_replay.py::test_main_does_not_invoke_dump_but_load PASSED [  3%]
+17. tests/replay/test_replay.py::test_main_does_not_invoke_load_but_dump PASSED [  3%]
+18. tests/repository/test_abbreviation_expansion.py::test_abbreviation_expansion[Simple expansion] PASSED [  3%]
+19. tests/repository/test_abbreviation_expansion.py::test_abbreviation_expansion[Skip expansion (expansion not an abbreviation)] PASSED [  3%]
+20. tests/repository/test_abbreviation_expansion.py::test_abbreviation_expansion[Expansion prefix] PASSED [  4%]
+21. tests/repository/test_abbreviation_expansion.py::test_abbreviation_expansion[expansion_override_builtin] PASSED [  4%]
+22. tests/repository/test_abbreviation_expansion.py::test_abbreviation_expansion[expansion_prefix_ignores_suffix] PASSED [  4%]
+23. tests/repository/test_abbreviation_expansion.py::test_abbreviation_expansion[Correct expansion for builtin abbreviations (github)] PASSED [  4%]
+24. tests/repository/test_abbreviation_expansion.py::test_abbreviation_expansion[Correct expansion for builtin abbreviations (gitlab)] PASSED [  5%]
+25. tests/repository/test_abbreviation_expansion.py::test_abbreviation_expansion[Correct expansion for builtin abbreviations (bitbucket)] PASSED [  5%]
+26. tests/repository/test_abbreviation_expansion.py::test_abbreviation_expansion_prefix_not_0_in_braces PASSED [  5%]
+27. tests/repository/test_determine_repo_dir_clones_repo.py::test_zipfile_unzip[/path/to/zipfile.zip-False] PASSED [  6%]
+28. tests/repository/test_determine_repo_dir_clones_repo.py::test_zipfile_unzip[https://example.com/path/to/zipfile.zip-True] PASSED [  6%]
+29. tests/repository/test_determine_repo_dir_clones_repo.py::test_zipfile_unzip[http://example.com/path/to/zipfile.zip-True] PASSED [  6%]
+30. tests/repository/test_determine_repo_dir_clones_repo.py::test_repository_url_should_clone PASSED [  6%]
+31. tests/repository/test_determine_repo_dir_clones_repo.py::test_repository_url_with_no_context_file PASSED [  7%]
+32. tests/repository/test_determine_repo_dir_finds_existing_cookiecutter.py::test_should_find_existing_cookiecutter PASSED [  7%]
+33. tests/repository/test_determine_repo_dir_finds_subdirectories.py::test_should_find_existing_cookiecutter PASSED [  7%]
+34. tests/repository/test_determine_repo_dir_finds_subdirectories.py::test_local_repo_typo PASSED [  7%]
+35. tests/repository/test_determine_repository_should_use_local_repo.py::test_finds_local_repo PASSED [  8%]
+36. tests/repository/test_determine_repository_should_use_local_repo.py::test_local_repo_with_no_context_raises PASSED [  8%]
+37. tests/repository/test_determine_repository_should_use_local_repo.py::test_local_repo_typo PASSED [  8%]
+38. tests/repository/test_is_repo_url.py::test_is_zip_file[/path/to/zipfile.zip] PASSED [  8%]
+39. tests/repository/test_is_repo_url.py::test_is_zip_file[https://example.com/path/to/zipfile.zip] PASSED [  9%]
+40. tests/repository/test_is_repo_url.py::test_is_zip_file[http://example.com/path/to/zipfile.zip] PASSED [  9%]
+41. tests/repository/test_is_repo_url.py::test_is_repo_url_for_remote_urls[gitolite@server:team/repo] PASSED [  9%]
+42. tests/repository/test_is_repo_url.py::test_is_repo_url_for_remote_urls[git@github.com:audreyfeldroy/cookiecutter.git] PASSED [  9%]
+43. tests/repository/test_is_repo_url.py::test_is_repo_url_for_remote_urls[https://github.com/cookiecutter/cookiecutter.git] PASSED [ 10%]
+44. tests/repository/test_is_repo_url.py::test_is_repo_url_for_remote_urls[git+https://private.com/gitrepo] PASSED [ 10%]
+45. tests/repository/test_is_repo_url.py::test_is_repo_url_for_remote_urls[hg+https://private.com/mercurialrepo] PASSED [ 10%]
+46. tests/repository/test_is_repo_url.py::test_is_repo_url_for_remote_urls[https://bitbucket.org/pokoli/cookiecutter.hg] PASSED [ 10%]
+47. tests/repository/test_is_repo_url.py::test_is_repo_url_for_remote_urls[file://server/path/to/repo.git] PASSED [ 11%]
+48. tests/repository/test_is_repo_url.py::test_is_repo_url_for_local_urls[/audreyr/cookiecutter.git] PASSED [ 11%]
+49. tests/repository/test_is_repo_url.py::test_is_repo_url_for_local_urls[/home/audreyr/cookiecutter] PASSED [ 11%]
+50. tests/repository/test_is_repo_url.py::test_is_repo_url_for_local_urls[c:\\users\\foo\\appdata\\local\\temp\\1\\pytest-0\\test_default_output_dir0\\template] PASSED [ 12%]
+51. tests/repository/test_is_repo_url.py::test_expand_abbreviations PASSED   [ 12%]
+52. tests/repository/test_repository_has_cookiecutter_json.py::test_valid_repository PASSED [ 12%]
+53. tests/repository/test_repository_has_cookiecutter_json.py::test_invalid_repository[tests/fake-repo-bad] PASSED [ 12%]
+54. tests/repository/test_repository_has_cookiecutter_json.py::test_invalid_repository[tests/unknown-repo] PASSED [ 13%]
+55. tests/test_abort_generate_on_hook_error.py::test_hooks_raises_errors[pre_gen_hook_raises_error] PASSED [ 13%]
+56. tests/test_abort_generate_on_hook_error.py::test_hooks_raises_errors[post_gen_hook_raises_error] PASSED [ 13%]
+57. tests/test_cli.py::test_cli_version[-V] PASSED                           [ 13%]
+58. tests/test_cli.py::test_cli_version[--version] PASSED                    [ 14%]
+59. tests/test_cli.py::test_cli_error_on_existing_output_directory PASSED    [ 14%]
+60. tests/test_cli.py::test_cli PASSED                                       [ 14%]
+61. tests/test_cli.py::test_cli_verbose PASSED                               [ 14%]
+62. tests/test_cli.py::test_cli_replay PASSED                                [ 15%]
+63. tests/test_cli.py::test_cli_replay_file PASSED                           [ 15%]
+64. tests/test_cli.py::test_cli_replay_generated PASSED                      [ 15%]
+65. tests/test_cli.py::test_cli_exit_on_noinput_and_replay PASSED            [ 15%]
+66. tests/test_cli.py::test_run_cookiecutter_on_overwrite_if_exists_and_replay[-f] PASSED [ 16%]
+67. tests/test_cli.py::test_run_cookiecutter_on_overwrite_if_exists_and_replay[--overwrite-if-exists] PASSED [ 16%]
+68. tests/test_cli.py::test_cli_overwrite_if_exists_when_output_dir_does_not_exist[-f] PASSED [ 16%]
+69. tests/test_cli.py::test_cli_overwrite_if_exists_when_output_dir_does_not_exist[--overwrite-if-exists] PASSED [ 16%]
+70. tests/test_cli.py::test_cli_overwrite_if_exists_when_output_dir_exists[-f] PASSED [ 17%]
+71. tests/test_cli.py::test_cli_overwrite_if_exists_when_output_dir_exists[--overwrite-if-exists] PASSED [ 17%]
+72. tests/test_cli.py::test_cli_output_dir[-o] PASSED                        [ 17%]
+73. tests/test_cli.py::test_cli_output_dir[--output-dir] PASSED              [ 18%]
+74. tests/test_cli.py::test_cli_help[-h] PASSED                              [ 18%]
+75. tests/test_cli.py::test_cli_help[--help] PASSED                          [ 18%]
+76. tests/test_cli.py::test_cli_help[help] PASSED                            [ 18%]
+77. tests/test_cli.py::test_user_config PASSED                               [ 19%]
+78. tests/test_cli.py::test_default_user_config_overwrite PASSED             [ 19%]
+79. tests/test_cli.py::test_default_user_config PASSED                       [ 19%]
+80. tests/test_cli.py::test_echo_undefined_variable_error PASSED             [ 19%]
+81. tests/test_cli.py::test_echo_unknown_extension_error PASSED              [ 20%]
+82. tests/test_cli.py::test_local_extension PASSED                           [ 20%]
+83. tests/test_cli.py::test_local_extension_not_available PASSED             [ 20%]
+84. tests/test_cli.py::test_cli_extra_context PASSED                         [ 20%]
+85. tests/test_cli.py::test_cli_extra_context_invalid_format PASSED          [ 21%]
+86. tests/test_cli.py::test_debug_file_non_verbose PASSED                    [ 21%]
+87. tests/test_cli.py::test_debug_file_verbose PASSED                        [ 21%]
+88. tests/test_cli.py::test_debug_list_installed_templates PASSED            [ 21%]
+89. tests/test_cli.py::test_debug_list_installed_templates_failure PASSED    [ 22%]
+90. tests/test_cli.py::test_directory_repo PASSED                            [ 22%]
+91. tests/test_cli.py::test_cli_accept_hooks[-o---accept-hooks=yes-None-True] PASSED [ 22%]
+92. tests/test_cli.py::test_cli_accept_hooks[-o---accept-hooks=no-None-False] PASSED [ 22%]
+93. tests/test_cli.py::test_cli_accept_hooks[-o---accept-hooks=ask-yes-True] PASSED [ 23%]
+94. tests/test_cli.py::test_cli_accept_hooks[-o---accept-hooks=ask-no-False] PASSED [ 23%]
+95. tests/test_cli.py::test_cli_accept_hooks[--output-dir---accept-hooks=yes-None-True] PASSED [ 23%]
+96. tests/test_cli.py::test_cli_accept_hooks[--output-dir---accept-hooks=no-None-False] PASSED [ 24%]
+97. tests/test_cli.py::test_cli_accept_hooks[--output-dir---accept-hooks=ask-yes-True] PASSED [ 24%]
+98. tests/test_cli.py::test_cli_accept_hooks[--output-dir---accept-hooks=ask-no-False] PASSED [ 24%]
+99. tests/test_cli.py::test_cli_with_json_decoding_error PASSED              [ 24%]
+100. tests/test_cli.py::test_cli_with_pre_prompt_hook PASSED                  [ 25%]
+101. tests/test_cli.py::test_cli_with_pre_prompt_hook_fail PASSED             [ 25%]
+102. tests/test_cookiecutter_invocation.py::test_should_invoke_main PASSED    [ 25%]
+103. tests/test_cookiecutter_local_no_input.py::test_cookiecutter_no_input_return_project_dir[tests/fake-repo-pre/] PASSED [ 25%]
+104. tests/test_cookiecutter_local_no_input.py::test_cookiecutter_no_input_return_project_dir[tests/fake-repo-pre] PASSED [ 26%]
+105. tests/test_cookiecutter_local_no_input.py::test_cookiecutter_no_input_extra_context PASSED [ 26%]
+106. tests/test_cookiecutter_local_no_input.py::test_cookiecutter_templated_context PASSED [ 26%]
+107. tests/test_cookiecutter_local_no_input.py::test_cookiecutter_no_input_return_rendered_file PASSED [ 26%]
+108. tests/test_cookiecutter_local_no_input.py::test_cookiecutter_dict_values_in_context PASSED [ 27%]
+109. tests/test_cookiecutter_local_no_input.py::test_cookiecutter_template_cleanup PASSED [ 27%]
+110. tests/test_cookiecutter_local_with_input.py::test_cookiecutter_local_with_input PASSED [ 27%]
+111. tests/test_cookiecutter_local_with_input.py::test_cookiecutter_input_extra_context PASSED [ 27%]
+112. tests/test_cookiecutter_nested_templates.py::test_cookiecutter_nested_templates[fake-nested-templates-fake-project] PASSED [ 28%]
+113. tests/test_cookiecutter_nested_templates.py::test_cookiecutter_nested_templates[fake-nested-templates-old-style-fake-package] PASSED [ 28%]
+114. tests/test_custom_extensions_in_hooks.py::test_hook_with_extension[pre_gen_hook] PASSED [ 28%]
+115. tests/test_custom_extensions_in_hooks.py::test_hook_with_extension[post_gen_hook] PASSED [ 28%]
+116. tests/test_default_extensions.py::test_jinja2_time_extension PASSED      [ 29%]
+117. tests/test_default_extensions.py::test_jinja2_slugify_extension PASSED   [ 29%]
+118. tests/test_default_extensions.py::test_jinja2_uuid_extension PASSED      [ 29%]
+119. tests/test_environment.py::test_env_should_raise_for_unknown_extension PASSED [ 30%]
+120. tests/test_environment.py::test_env_should_come_with_default_extensions PASSED [ 30%]
+121. tests/test_exceptions.py::test_undefined_variable_to_str PASSED          [ 30%]
+122. tests/test_find.py::test_find_template[template with default jinja strings] PASSED [ 30%]
+123. tests/test_find.py::test_find_template[template with custom jinja strings] PASSED [ 31%]
+124. tests/test_find.py::test_find_template[template with custom jinja strings but folder with default jinja strings] PASSED [ 31%]
+125. tests/test_find.py::test_find_template[template missing folder] PASSED   [ 31%]
+126. tests/test_generate_context.py::test_generate_context[input_params0-expected_context0] PASSED [ 31%]
+127. tests/test_generate_context.py::test_generate_context[input_params1-expected_context1] PASSED [ 32%]
+128. tests/test_generate_context.py::test_generate_context[input_params2-expected_context2] PASSED [ 32%]
+129. tests/test_generate_context.py::test_generate_context[input_params3-expected_context3] PASSED [ 32%]
+130. tests/test_generate_context.py::test_generate_context_with_json_decoding_error PASSED [ 32%]
+131. tests/test_generate_context.py::test_default_context_replacement_in_generate_context PASSED [ 33%]
+132. tests/test_generate_context.py::test_generate_context_decodes_non_ascii_chars PASSED [ 33%]
+133. tests/test_generate_context.py::test_apply_overwrites_does_include_unused_variables PASSED [ 33%]
+134. tests/test_generate_context.py::test_apply_overwrites_sets_non_list_value PASSED [ 33%]
+135. tests/test_generate_context.py::test_apply_overwrites_does_not_modify_choices_for_invalid_overwrite PASSED [ 34%]
+136. tests/test_generate_context.py::test_apply_overwrites_invalid_overwrite PASSED [ 34%]
+137. tests/test_generate_context.py::test_apply_overwrites_sets_multichoice_values PASSED [ 34%]
+138. tests/test_generate_context.py::test_apply_overwrites_invalid_multichoice_values PASSED [ 34%]
+139. tests/test_generate_context.py::test_apply_overwrites_error_additional_values PASSED [ 35%]
+140. tests/test_generate_context.py::test_apply_overwrites_in_dictionaries PASSED [ 35%]
+141. tests/test_generate_context.py::test_apply_overwrites_sets_default_for_choice_variable PASSED [ 35%]
+142. tests/test_generate_context.py::test_apply_overwrites_in_nested_dict PASSED [ 36%]
+143. tests/test_generate_context.py::test_apply_overwrite_context_as_in_nested_dict_with_additional_values PASSED [ 36%]
+144. tests/test_generate_context.py::test_apply_overwrites_in_nested_dict_additional_values PASSED [ 36%]
+145. tests/test_generate_context.py::test_apply_overwrites_overwrite_value_as_boolean_string[1-expected0] PASSED [ 36%]
+146. tests/test_generate_context.py::test_apply_overwrites_overwrite_value_as_boolean_string[true-expected1] PASSED [ 37%]
+147. tests/test_generate_context.py::test_apply_overwrites_overwrite_value_as_boolean_string[t-expected2] PASSED [ 37%]
+148. tests/test_generate_context.py::test_apply_overwrites_overwrite_value_as_boolean_string[yes-expected3] PASSED [ 37%]
+149. tests/test_generate_context.py::test_apply_overwrites_overwrite_value_as_boolean_string[y-expected4] PASSED [ 37%]
+150. tests/test_generate_context.py::test_apply_overwrites_overwrite_value_as_boolean_string[on-expected5] PASSED [ 38%]
+151. tests/test_generate_context.py::test_apply_overwrites_overwrite_value_as_boolean_string[0-expected6] PASSED [ 38%]
+152. tests/test_generate_context.py::test_apply_overwrites_overwrite_value_as_boolean_string[false-expected7] PASSED [ 38%]
+153. tests/test_generate_context.py::test_apply_overwrites_overwrite_value_as_boolean_string[f-expected8] PASSED [ 38%]
+154. tests/test_generate_context.py::test_apply_overwrites_overwrite_value_as_boolean_string[no-expected9] PASSED [ 39%]
+155. tests/test_generate_context.py::test_apply_overwrites_overwrite_value_as_boolean_string[n-expected10] PASSED [ 39%]
+156. tests/test_generate_context.py::test_apply_overwrites_overwrite_value_as_boolean_string[off-expected11] PASSED [ 39%]
+157. tests/test_generate_context.py::test_apply_overwrites_error_overwrite_value_as_boolean_string PASSED [ 39%]
+158. tests/test_generate_copy_without_render.py::test_generate_copy_without_render_extensions PASSED [ 40%]
+159. tests/test_generate_copy_without_render_override.py::test_generate_copy_without_render_extensions PASSED [ 40%]
+160. tests/test_generate_file.py::test_generate_file PASSED                   [ 40%]
+161. tests/test_generate_file.py::test_generate_file_jsonify_filter PASSED    [ 40%]
+162. tests/test_generate_file.py::test_generate_file_random_ascii_string[True-10] PASSED [ 41%]
+163. tests/test_generate_file.py::test_generate_file_random_ascii_string[True-40] PASSED [ 41%]
+164. tests/test_generate_file.py::test_generate_file_random_ascii_string[False-10] PASSED [ 41%]
+165. tests/test_generate_file.py::test_generate_file_random_ascii_string[False-40] PASSED [ 42%]
+166. tests/test_generate_file.py::test_generate_file_with_true_condition PASSED [ 42%]
+167. tests/test_generate_file.py::test_generate_file_with_false_condition PASSED [ 42%]
+168. tests/test_generate_file.py::test_generate_file_verbose_template_syntax_error PASSED [ 42%]
+169. tests/test_generate_file.py::test_generate_file_does_not_translate_lf_newlines_to_crlf PASSED [ 43%]
+170. tests/test_generate_file.py::test_generate_file_does_not_translate_crlf_newlines_to_lf PASSED [ 43%]
+171. tests/test_generate_file.py::test_generate_file_handles_mixed_line_endings PASSED [ 43%]
+172. tests/test_generate_files.py::test_generate_files_nontemplated_exception PASSED [ 43%]
+173. tests/test_generate_files.py::test_generate_files PASSED                 [ 44%]
+174. tests/test_generate_files.py::test_generate_files_with_linux_newline PASSED [ 44%]
+175. tests/test_generate_files.py::test_generate_files_with_jinja2_environment PASSED [ 44%]
+176. tests/test_generate_files.py::test_generate_files_with_trailing_newline_forced_to_linux_by_context PASSED [ 44%]
+177. tests/test_generate_files.py::test_generate_files_with_windows_newline PASSED [ 45%]
+178. tests/test_generate_files.py::test_generate_files_with_windows_newline_forced_to_linux_by_context PASSED [ 45%]
+179. tests/test_generate_files.py::test_generate_files_binaries PASSED        [ 45%]
+180. tests/test_generate_files.py::test_generate_files_absolute_path PASSED   [ 45%]
+181. tests/test_generate_files.py::test_generate_files_output_dir PASSED      [ 46%]
+182. tests/test_generate_files.py::test_generate_files_permissions PASSED     [ 46%]
+183. tests/test_generate_files.py::test_generate_files_with_overwrite_if_exists_with_skip_if_file_exists PASSED [ 46%]
+184. tests/test_generate_files.py::test_generate_files_with_skip_if_file_exists PASSED [ 46%]
+185. tests/test_generate_files.py::test_generate_files_with_overwrite_if_exists PASSED [ 47%]
+186. tests/test_generate_files.py::test_raise_undefined_variable_file_name PASSED [ 47%]
+187. tests/test_generate_files.py::test_raise_undefined_variable_file_name_existing_project PASSED [ 47%]
+
+[Output truncated. Use view_range=[188, ...] to continue reading. In your next response, you may batch this with other view calls. File has at least 457 lines.]
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 49s</sub>
+
+### ✅ `bash`
+
+**Show final git diff**
+
+$ cd /tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_gpt-5.4_w2s1hz2d/repo && git --no-pager diff
+
+<details>
+<summary>28 lines</summary>
+
+```diff
+diff --git a/cookiecutter/prompt.py b/cookiecutter/prompt.py
+index 18cc5fc..6776d4e 100644
+--- a/cookiecutter/prompt.py
++++ b/cookiecutter/prompt.py
+@@ -5,6 +5,7 @@ from __future__ import annotations
+ import json
+ import os
+ import re
++import sys
+ from collections import OrderedDict
+ from collections.abc import Iterator
+ from itertools import starmap
+@@ -14,7 +15,7 @@ from typing import TYPE_CHECKING, Any, TypeAlias
+ from jinja2.exceptions import UndefinedError
+ from rich.prompt import Confirm, InvalidResponse, Prompt, PromptBase
+ 
+-from cookiecutter.exceptions import OperationCancelled, UndefinedVariableInTemplate
++from cookiecutter.exceptions import UndefinedVariableInTemplate
+ from cookiecutter.utils import create_env_with_context, rmtree
+ 
+ if TYPE_CHECKING:
+@@ -436,6 +437,5 @@ def prompt_and_delete(path: Path | str, no_input: bool = False) -> bool:
+     if ok_to_reuse:
+         return False
+ 
+-    raise OperationCancelled(
+-        "User declined to delete the existing repo and declined to reuse it."
+-    )
++    sys.exit()
++    return False
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 3m 3s</sub>
+
+### ✅ `rg`
+
+**=+ .* passed.*=+|FAILED|ERROR**
+
+"=+ .* passed.*=+|FAILED|ERROR" (/tmp/copilot-tool-output-1777288723350-wlf33x.txt)
+
+```
+/tmp/copilot-tool-output-1777288723350-wlf33x.txt:36:============================== 2 passed in 0.25s ===============================
+/tmp/copilot-tool-output-1777288723350-wlf33x.txt:455:======================== 379 passed, 4 skipped in 9.59s ========================
+```
+
+
+---
+
+<sub>⏱️ 3m 3s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/copilot-tool-output-1777288723350-wlf33x.txt.**
+
+/tmp/copilot-tool-output-1777288723350-wlf33x.txt (lines 440-460)
+
+<details>
+<summary>18 lines</summary>
+
+```
+440. cookiecutter/exceptions.py       27      0   100%
+441. cookiecutter/extensions.py       70      0   100%
+442. cookiecutter/find.py             16      0   100%
+443. cookiecutter/generate.py        208      4    98%   171-172, 357-359
+444. cookiecutter/hooks.py            91      0   100%
+445. cookiecutter/log.py              22      0   100%
+446. cookiecutter/main.py             92     13    86%   41-55
+447. cookiecutter/prompt.py          192      0   100%
+448. cookiecutter/replay.py           25      0   100%
+449. cookiecutter/repository.py       42      0   100%
+450. cookiecutter/utils.py            53      0   100%
+451. cookiecutter/vcs.py              65      0   100%
+452. cookiecutter/zipfile.py          64      0   100%
+453. -----------------------------------------------------------
+454. TOTAL                          1130     17    98%
+455. ======================== 379 passed, 4 skipped in 9.59s ========================
+456. ___BEGIN___COMMAND_DONE_MARKER___0
+457.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 3m 16s</sub>
+
+### ✅ `bash`
+
+**Remove temporary test output file**
+
+$ rm -f /tmp/copilot-tool-output-1777288723350-wlf33x.txt
+
+```
+
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 3m 38s</sub>
+
+### 💬 Copilot
+
+Fixed the regression by restoring `prompt_and_delete()` to the previous **clean exit** behavior when the user declines both re-download and reuse. Instead of raising `OperationCancelled`, it now calls `sys.exit()` and reports `False` for the “not deleted” path when `sys.exit` is mocked in-process, which preserves the older API contract for wrappers and existing callers.
+
+**Patch**
+```diff
+diff --git a/cookiecutter/prompt.py b/cookiecutter/prompt.py
+index 18cc5fc..6776d4e 100644
+--- a/cookiecutter/prompt.py
++++ b/cookiecutter/prompt.py
+@@ -5,6 +5,7 @@ from __future__ import annotations
+ import json
+ import os
+ import re
++import sys
+ from collections import OrderedDict
+ from collections.abc import Iterator
+ from itertools import starmap
+@@ -14,7 +15,7 @@ from typing import TYPE_CHECKING, Any, TypeAlias
+ from jinja2.exceptions import UndefinedError
+ from rich.prompt import Confirm, InvalidResponse, Prompt, PromptBase
+ 
+-from cookiecutter.exceptions import OperationCancelled, UndefinedVariableInTemplate
++from cookiecutter.exceptions import UndefinedVariableInTemplate
+ from cookiecutter.utils import create_env_with_context, rmtree
+ 
+ if TYPE_CHECKING:
+@@ -436,6 +437,5 @@ def prompt_and_delete(path: Path | str, no_input: bool = False) -\> bool:
+     if ok_to_reuse:
+         return False
+ 
+-    raise OperationCancelled(
+-        "User declined to delete the existing repo and declined to reuse it."
+-    )
++    sys.exit()
++    return False
+```
+
+The reported prompt tests pass, and the full suite passes: **379 passed, 4 skipped**.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
