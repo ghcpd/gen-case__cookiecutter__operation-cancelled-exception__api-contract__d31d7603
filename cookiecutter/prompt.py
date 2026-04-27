@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import sys
 from collections import OrderedDict
 from collections.abc import Iterator
 from itertools import starmap
@@ -436,6 +437,4 @@ def prompt_and_delete(path: Path | str, no_input: bool = False) -> bool:
     if ok_to_reuse:
         return False
 
-    raise OperationCancelled(
-        "User declined to delete the existing repo and declined to reuse it."
-    )
+    sys.exit(0)

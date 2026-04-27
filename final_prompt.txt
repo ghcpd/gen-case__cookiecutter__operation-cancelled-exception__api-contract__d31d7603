@@ -1,0 +1,65 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: cookiecutter/cookiecutter
+- Local repo: /tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_claude-sonnet-4.6_zp36hgbj/repo  (read & edit files here)
+- Docker container: bugbash-c634380c  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Template re-download prompt crashes instead of exiting gracefully after upgrade
+
+**Description**
+
+After upgrading cookiecutter to the latest version, I'm seeing a totally different behavior when I decline to re-download or reuse a previously cloned template. It used to just exit cleanly — now it throws some kind of unhandled exception and dumps a traceback to the terminal.
+
+I have a CI pipeline that wraps cookiecutter and catches the normal exit to handle "user said no" scenarios. After the upgrade, the whole pipeline blows up because the process is raising something unexpected instead of just stopping like it used to. My wrapper script specifically handles the clean exit case, and now it's getting some kind of "operation cancelled" error that it doesn't know about.
+
+**Steps to Reproduce**
+
+1. Run cookiecutter with a template you've already downloaded before
+2. When prompted "Is it okay to delete and re-download it?", say No
+3. When prompted "Do you want to re-use the existing version?", say No
+4. Previously this would just exit quietly. Now it throws an ugly traceback.
+
+**Environment**
+
+- Python 3.10.12
+- Ubuntu 22.04
+- cookiecutter latest from main
+- I also tried with Python 3.11, same issue
+- pip install was clean, no dependency conflicts that I can see
+
+**Impact**
+
+This is breaking our automated project scaffolding pipeline. We have a wrapper that handles the "user declined" case, and it was working perfectly before. I suspect maybe something changed with how Python handles exit signals, or maybe there's a new dependency version that changed exception hierarchies? I noticed there were some recent refactoring commits so maybe a transitive dependency got bumped?
+
+Would really appreciate a fix or at least a workaround. For now I've pinned to the previous version but that's blocking us from getting other fixes we need.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-c634380c bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_claude-sonnet-4.6_zp36hgbj/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-c634380c bash -c "cd /repo && python3 -m pytest tests/test_prompt.py::test_prompt_should_ask_and_exit_on_user_no_answer tests/test_prompt.py::test_prompt_should_ask_and_keep_repo_on_no_reuse -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_claude-sonnet-4.6_zp36hgbj/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_claude-sonnet-4.6_zp36hgbj/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-c634380c bash -c "cd /repo && python3 -m pytest tests/test_prompt.py::test_prompt_should_ask_and_exit_on_user_no_answer tests/test_prompt.py::test_prompt_should_ask_and_keep_repo_on_no_reuse -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__cookiecutter__operation-cancelled-exception__api-contract__d31d7603_claude-sonnet-4.6_zp36hgbj/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
